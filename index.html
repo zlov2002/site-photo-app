@@ -1,0 +1,3172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>현장 사진 묶음</title>
+  <meta name="description" content="건설 현장 시공 사진을 제목 카드와 함께 카카오톡으로 순서대로 보내는 웹앱" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="현장사진묶음" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" id="appleTouchIcon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #edf1f6;
+      --surface: #ffffff;
+      --header-bg: #111827;
+      --header-fg: #f9fafb;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --yellow: #facc15;
+      --kakao: #fee500;
+      --kakao-fg: #191919;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #16a34a;
+
+      --type-a-bg: #dbeafe;
+      --type-a-border: #60a5fa;
+      --type-a-text: #1e3a8a;
+
+      --type-b-bg: #dcfce7;
+      --type-b-border: #4ade80;
+      --type-b-text: #14532d;
+
+      --type-c-bg: #ffedd5;
+      --type-c-border: #fb923c;
+      --type-c-text: #7c2d12;
+
+      --type-d-bg: #fce7f3;
+      --type-d-border: #f472b6;
+      --type-d-text: #831843;
+
+      --type-none-bg: #f1f5f9;
+      --type-none-border: #94a3b8;
+      --type-none-text: #0f172a;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      touch-action: pan-x pan-y;
+      overscroll-behavior-y: none;
+      min-height: 100%;
+    }
+
+    body {
+      padding-bottom: calc(114px + var(--safe-bottom));
+    }
+
+    button, input, label {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    /* 상단 헤더 (설명 문구 없음) */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--header-bg);
+      color: var(--header-fg);
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      border-bottom: 4px solid var(--yellow);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+    }
+
+    .header-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--yellow);
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .header-preview-btn {
+      flex-shrink: 0;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 2px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .header-preview-btn:active {
+      transform: scale(0.97);
+      background: #334155;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 14px 28px;
+    }
+
+    /* 복원·상태 알림 */
+    .status-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      background: #fef9c3;
+      border: 2px solid #eab308;
+      color: #713f12;
+    }
+    .status-banner.show { display: flex; }
+    .status-banner.ready {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #14532d;
+    }
+    .status-banner.error {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+
+    /* 현장명 & 토글 영역 (설명 문구 없음) */
+    .site-card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 28px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      border: 2px solid #e2e8f0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 15px;
+      font-weight: 900;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
+    .site-input {
+      width: 100%;
+      height: 58px;
+      padding: 0 16px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 14px;
+      outline: none;
+    }
+    .site-input:focus {
+      border-color: #111827;
+      background: #ffffff;
+    }
+    .site-input::placeholder {
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .toggle-btn {
+      min-height: 54px;
+      padding: 10px 10px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .toggle-btn[aria-pressed="true"] {
+      background: #111827;
+      border-color: #111827;
+      color: #ffffff;
+    }
+
+    .switch-pill {
+      width: 40px;
+      height: 24px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .switch-pill::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s;
+    }
+    .toggle-btn[aria-pressed="true"] .switch-pill { background: var(--yellow); }
+    .toggle-btn[aria-pressed="true"] .switch-pill::after { transform: translateX(16px); }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1.5px dashed #e2e8f0;
+      font-size: 14px;
+      font-weight: 800;
+      color: #334155;
+    }
+    .summary-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mini-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .mini-pill.warn { background: #fef3c7; color: #92400e; }
+    .mini-pill.ok { background: #dcfce7; color: #166534; }
+
+    /* 방 묶음 리스트 - 간격 2배(56px) */
+    .bundle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    /* 노란색 4px 테두리 + 묶음마다 아주 연한 배경색 */
+    .bundle-card {
+      border: 4px solid #facc15;
+      border-radius: 22px;
+      padding: 16px 14px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      position: relative;
+    }
+    .bundle-card.tint-0 { background: #ffffff; }
+    .bundle-card.tint-1 { background: #fffdf0; }
+    .bundle-card.tint-2 { background: #f2fbf6; }
+    .bundle-card.tint-3 { background: #f2f7ff; }
+    .bundle-card.tint-4 { background: #fdf4f8; }
+    .bundle-card.tint-5 { background: #fff7ed; }
+
+    /* 2번 묶음부터 화살표 카드 안내 배너 */
+    .arrow-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: -2px 0 12px;
+      padding: 7px 12px;
+      background: #000000;
+      color: #ffe100;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .arrow-glyph { font-size: 20px; font-weight: 900; line-height: 1; }
+
+    /* 묶음 번호(64px) + 방위치 입력칸(64px, 타입별 파스텔 배경, 글자 20% 확대) */
+    .location-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .bundle-num-badge {
+      width: 64px;
+      height: 64px;
+      min-width: 64px;
+      border-radius: 14px;
+      background: #111827;
+      color: var(--yellow);
+      font-size: 28px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .room-input {
+      flex: 1;
+      min-width: 0;
+      height: 64px;
+      min-height: 64px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 2.5px solid var(--type-none-border);
+      background: var(--type-none-bg);
+      color: var(--type-none-text);
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      outline: none;
+    }
+    .room-input::placeholder {
+      color: #64748b;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .room-input.type-A {
+      background: var(--type-a-bg);
+      border-color: var(--type-a-border);
+      color: var(--type-a-text);
+    }
+    .room-input.type-B {
+      background: var(--type-b-bg);
+      border-color: var(--type-b-border);
+      color: var(--type-b-text);
+    }
+    .room-input.type-C {
+      background: var(--type-c-bg);
+      border-color: var(--type-c-border);
+      color: var(--type-c-text);
+    }
+    .room-input.type-D {
+      background: var(--type-d-bg);
+      border-color: var(--type-d-border);
+      color: var(--type-d-text);
+    }
+
+    /* 사진 장수 + 묶음 순서 이동 + 삭제 */
+    .bundle-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .photo-count-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .photo-count-badge {
+      font-size: 16px;
+      font-weight: 900;
+      color: #0f172a;
+      background: rgba(15, 23, 42, 0.07);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    .photo-sub-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 8px;
+    }
+    .photo-sub-badge.unsaved { background: #fee2e2; color: #991b1b; }
+    .photo-sub-badge.restored { background: #e0e7ff; color: #3730a3; }
+
+    .bundle-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bundle-act-btn {
+      min-height: 44px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bundle-act-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .bundle-act-btn:active:not(:disabled) {
+      background: #e2e8f0;
+      transform: scale(0.96);
+    }
+    .bundle-act-btn.del {
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+    .bundle-act-btn.del:active {
+      background: #fee2e2;
+    }
+
+    /* 옵션 버튼 */
+    .chip-section { margin-bottom: 12px; }
+    .chip-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+    .chip-grid { display: grid; gap: 8px; }
+    .chip-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+    .chip-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .chip-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+    .opt-btn {
+      min-height: 52px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .opt-btn.room-opt { font-size: 16px; letter-spacing: -0.02em; }
+    .opt-btn:active { transform: scale(0.95); }
+    .opt-btn.active {
+      background: #111827;
+      border-color: #111827;
+      color: var(--yellow);
+    }
+    .opt-btn.type-btn-A.active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
+    .opt-btn.type-btn-B.active { background: #16a34a; border-color: #15803d; color: #ffffff; }
+    .opt-btn.type-btn-C.active { background: #ea580c; border-color: #c2410c; color: #ffffff; }
+    .opt-btn.type-btn-D.active { background: #db2777; border-color: #be185d; color: #ffffff; }
+
+    /* 사진 촬영 / 앨범 선택 - label 내부 투명 file overlay (iOS 100% 직타 반응!) */
+    .capture-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .capture-btn {
+      position: relative;
+      overflow: hidden;
+      min-height: 60px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .capture-btn:active { transform: scale(0.97); }
+    .capture-btn.camera {
+      background: #111827;
+      color: #ffffff;
+    }
+    .capture-btn.album {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: 2px solid #cbd5e1;
+    }
+
+    .file-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 썸네일 그리드 (3열 큰 사이즈 + ◀/▶ 순서 변경 + 삭제 확인) */
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .thumb-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .thumb-item {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #e2e8f0;
+      border: 2px solid rgba(15, 23, 42, 0.12);
+    }
+
+    .thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+    }
+
+    .thumb-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+      text-align: center;
+      padding: 4px;
+    }
+
+    .thumb-order {
+      position: absolute;
+      left: 5px;
+      top: 5px;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .thumb-tag {
+      position: absolute;
+      left: 5px;
+      bottom: 5px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+    .thumb-tag.saved { background: rgba(22, 163, 74, 0.94); }
+    .thumb-tag.unsaved { background: rgba(220, 38, 38, 0.94); }
+    .thumb-tag.album { background: rgba(71, 85, 105, 0.9); }
+
+    .thumb-del {
+      position: absolute;
+      right: 4px;
+      top: 4px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      background: rgba(15, 23, 42, 0.82);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .thumb-move-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .thumb-move-btn {
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .thumb-move-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+    .thumb-move-btn:active:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    /* 방 묶음 추가 버튼 */
+    .add-bundle-btn {
+      width: 100%;
+      min-height: 62px;
+      margin-top: 34px;
+      border-radius: 18px;
+      border: 3px dashed #111827;
+      background: #ffffff;
+      color: #111827;
+      font-size: 19px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .add-bundle-btn:active { background: #fef9c3; transform: scale(0.985); }
+
+    /* 초기화 버튼 (빨간 테두리 큰 버튼) */
+    .reset-section {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 2px dashed #cbd5e1;
+    }
+
+    .reset-btn {
+      width: 100%;
+      min-height: 64px;
+      border-radius: 16px;
+      border: 4px solid var(--danger);
+      background: #ffffff;
+      color: var(--danger);
+      font-size: 21px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .reset-btn:active { background: var(--danger-bg); transform: scale(0.985); }
+
+    /* 하단 고정 바 */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: rgba(17, 24, 39, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 2px solid #334155;
+      padding: 10px 14px calc(10px + var(--safe-bottom));
+    }
+
+    .bottom-bar-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 104px 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    /* 사진/저장 두 줄 버튼 (아이콘 없음) */
+    .save-btn {
+      position: relative;
+      min-height: 64px;
+      border-radius: 16px;
+      border: 2.5px solid #e2e8f0;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 6px 8px;
+    }
+    .save-btn.empty {
+      background: #334155;
+      border-color: #475569;
+      color: #cbd5e1;
+    }
+    .save-badge {
+      position: absolute;
+      top: -9px;
+      right: -7px;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      border: 2.5px solid #111827;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .save-badge.zero { display: none; }
+
+    .share-btn {
+      min-height: 64px;
+      border-radius: 16px;
+      border: none;
+      background: var(--kakao);
+      color: var(--kakao-fg);
+      font-size: 19px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 8px 14px;
+    }
+    .share-btn:active { transform: scale(0.98); filter: brightness(0.95); }
+    .share-sub {
+      font-size: 13px;
+      font-weight: 800;
+      background: rgba(25, 25, 25, 0.14);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    /* 버튼 바로 위에 뜨는 확인창 (바깥 누르면 취소) */
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 160;
+      background: rgba(15, 23, 42, 0.42);
+      display: none;
+    }
+    .confirm-backdrop.open { display: block; }
+
+    .confirm-popover {
+      position: fixed;
+      width: min(300px, calc(100vw - 24px));
+      background: #ffffff;
+      border: 3px solid #111827;
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+      z-index: 161;
+    }
+    .confirm-popover-title {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .confirm-popover-desc {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #475569;
+      font-weight: 600;
+    }
+    .confirm-popover-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .pop-btn {
+      min-height: 48px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .pop-btn.danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    /* 일반 모달 (공유 / 저장 / 미리보기 / 크게 보기) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 440px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 21px;
+      font-weight: 900;
+    }
+    .modal-desc {
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #475569;
+      font-weight: 600;
+    }
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .modal-btn {
+      min-height: 54px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .modal-btn.danger { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+    .modal-btn.primary { background: #111827; border-color: #111827; color: var(--yellow); }
+    .modal-btn.kakao { background: var(--kakao); border-color: #eab308; color: var(--kakao-fg); }
+    .modal-btn.full { width: 100%; }
+
+    .error-box {
+      display: none;
+      margin-bottom: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #fef2f2;
+      border: 2px solid #ef4444;
+      color: #991b1b;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+    .error-box.show { display: block; }
+    .error-detail {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #b91c1c;
+      word-break: break-all;
+    }
+
+    .batch-reason {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fef9c3;
+      border: 2px solid #eab308;
+      color: #713f12;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .batch-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .batch-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      cursor: pointer;
+      text-align: left;
+    }
+    .batch-item.current { border-color: #111827; background: #fefce8; }
+    .batch-item.done { border-color: #86efac; background: #f0fdf4; color: #166534; }
+    .batch-item-left { min-width: 0; }
+    .batch-item-title { font-size: 15px; font-weight: 900; color: #0f172a; margin-bottom: 2px; }
+    .batch-item.done .batch-item-title { color: #166534; }
+    .batch-item-detail { font-size: 13px; font-weight: 600; color: #475569; }
+    .batch-status-pill {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .batch-item.current .batch-status-pill { background: #111827; color: var(--yellow); }
+    .batch-item.done .batch-status-pill { background: #16a34a; color: #ffffff; }
+
+    .preview-list { display: flex; flex-direction: column; gap: 14px; }
+    .preview-card-item {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .preview-card-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .preview-card-item img {
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #000;
+    }
+
+    .lightbox-img {
+      width: 100%;
+      max-height: 52vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #0f172a;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .lightbox-move-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(92px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(14px);
+      z-index: 200;
+      max-width: calc(100vw - 28px);
+      background: rgba(15, 23, 42, 0.94);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 375px) {
+      .container { padding: 12px 10px 24px; }
+      .bundle-card { padding: 14px 11px; }
+      .opt-btn { font-size: 16px; min-height: 48px; }
+      .opt-btn.room-opt { font-size: 14px; }
+      .room-input { font-size: 24px; }
+      .bundle-num-badge { width: 58px; min-width: 58px; font-size: 25px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+            <circle cx="9" cy="10" r="1.5"></circle>
+            <path d="M21 15l-4.5-4.5L7 19"></path>
+          </svg>
+        </div>
+        <h1>현장 사진 묶음</h1>
+      </div>
+      <button type="button" id="previewCardsBtn" class="header-preview-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        카드 확인
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="statusBanner" class="status-banner" role="status">
+      <span id="statusBannerText"></span>
+    </div>
+
+    <section class="site-card" aria-label="현장명 및 카드 옵션">
+      <label class="field-label" for="siteNameInput">현장명</label>
+      <input
+        id="siteNameInput"
+        class="site-input"
+        type="text"
+        placeholder="예: 래미안 103동 1204호"
+        autocomplete="off"
+        enterkeyhint="done"
+      />
+
+      <div class="toggle-row">
+        <button type="button" id="toggleDateBtn" class="toggle-btn" aria-pressed="false">
+          <span>날짜 표시</span>
+          <span class="switch-pill" aria-hidden="true"></span>
+        </button>
+        <button type="button" id="toggleEndCardBtn" class="toggle-btn" aria-pressed="true">
+          <span>마무리 카드</span>
+          <span class="switch-pill" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="summary-strip">
+        <span id="summaryText">방 1개 · 사진 0장</span>
+        <div class="summary-pills" id="summaryPills"></div>
+      </div>
+    </section>
+
+    <section id="bundleList" class="bundle-list" aria-label="방별 사진 묶음"></section>
+
+    <button type="button" id="addBundleBtn" class="add-bundle-btn">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      방 묶음 추가 (평형·타입 자동 승계)
+    </button>
+
+    <section class="reset-section">
+      <button type="button" id="resetBtn" class="reset-btn">전체 초기화</button>
+    </section>
+  </main>
+
+  <nav class="bottom-bar" aria-label="저장 및 카카오톡 공유">
+    <div class="bottom-bar-inner">
+      <button type="button" id="savePhotosBtn" class="save-btn empty">
+        <span>사진</span>
+        <span>저장</span>
+        <span id="unsavedBadge" class="save-badge zero">0</span>
+      </button>
+      <button type="button" id="shareKakaoBtn" class="share-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 3C6.48 3 2 6.58 2 11c0 2.86 1.88 5.37 4.71 6.79-.21.78-.76 2.82-.87 3.26-.14.55.2.54.42.39.17-.11 2.72-1.85 3.82-2.6.62.09 1.26.16 1.92.16 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/>
+        </svg>
+        <span>카카오톡 공유</span>
+        <span id="shareBtnCount" class="share-sub">0장</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 누른 버튼 바로 위에 뜨는 확인창 (바깥 누르면 취소) -->
+  <div id="confirmBackdrop" class="confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div id="confirmPopover" class="confirm-popover">
+      <h3 id="confirmTitle" class="confirm-popover-title">확인</h3>
+      <p id="confirmDesc" class="confirm-popover-desc"></p>
+      <div class="confirm-popover-actions">
+        <button type="button" id="confirmCancelBtn" class="pop-btn">취소</button>
+        <button type="button" id="confirmOkBtn" class="pop-btn danger">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 공유 모달 (분할 전송 + 실패 이유 + 다시 시도) -->
+  <div id="shareModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-panel">
+      <h2 id="shareModalTitle" class="modal-title">순서대로 보내기</h2>
+      <div id="shareErrorBox" class="error-box">
+        <div id="shareErrorMsg"></div>
+        <div id="shareErrorDetail" class="error-detail"></div>
+      </div>
+      <div id="shareBatchReason" class="batch-reason"></div>
+      <div id="shareBatchList" class="batch-list"></div>
+      <button type="button" id="shareNextBatchBtn" class="modal-btn kakao full">보내기</button>
+      <div style="margin-top:10px;">
+        <button type="button" id="shareModalCloseBtn" class="modal-btn full">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 저장 모달 -->
+  <div id="saveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
+    <div class="modal-panel">
+      <h2 id="saveModalTitle" class="modal-title">촬영 사진 앨범 저장</h2>
+      <div id="saveErrorBox" class="error-box">
+        <div id="saveErrorMsg"></div>
+        <div id="saveErrorDetail" class="error-detail"></div>
+      </div>
+      <div id="saveBatchReason" class="batch-reason"></div>
+      <div id="saveBatchList" class="batch-list"></div>
+      <button type="button" id="saveNextBatchBtn" class="modal-btn primary full">저장</button>
+      <div style="margin-top:10px;">
+        <button type="button" id="saveModalCloseBtn" class="modal-btn full">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 카드 미리보기 -->
+  <div id="previewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+    <div class="modal-panel">
+      <h2 id="previewModalTitle" class="modal-title">전송 카드 미리보기</h2>
+      <p id="previewNotice" class="modal-desc"></p>
+      <div id="previewList" class="preview-list"></div>
+      <div style="margin-top:14px;">
+        <button type="button" id="previewCloseBtn" class="modal-btn primary full">확인 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 사진 크게 보기 -->
+  <div id="lightboxModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="modal-panel">
+      <h2 id="lightboxTitle" class="modal-title">사진 확인</h2>
+      <img id="lightboxImg" class="lightbox-img" alt="선택한 현장 사진" />
+      <p id="lightboxMeta" class="modal-desc" style="margin-bottom:8px;"></p>
+      <div class="lightbox-move-row">
+        <button type="button" id="lightboxPrevBtn" class="modal-btn">◀ 앞으로</button>
+        <button type="button" id="lightboxNextBtn" class="modal-btn">뒤로 ▶</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="lightboxCloseBtn" class="modal-btn">닫기</button>
+        <button type="button" id="lightboxDeleteBtn" class="modal-btn danger">사진 삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const DB_NAME = 'SitePhotoBundleDB';
+      const DB_VERSION = 1;
+      const STORE_META = 'meta';
+      const STORE_PHOTOS = 'photos';
+      const MAX_BUBBLE = 30;
+
+      const AREA_OPTIONS = ['59', '74', '84', '101', '114'];
+      const TYPE_OPTIONS = ['A', 'B', 'C', 'D'];
+      const ROOM1_OPTIONS = ['현관', '복도', '주방', '침실', '다용도실', '알파룸'];
+      const ROOM2_OPTIONS = ['드레스룸', '펜트리', '발코니'];
+
+      const TYPE_STYLES = {
+        A: { bg: '#dbeafe', border: '#60a5fa', text: '#1e3a8a' },
+        B: { bg: '#dcfce7', border: '#4ade80', text: '#14532d' },
+        C: { bg: '#ffedd5', border: '#fb923c', text: '#7c2d12' },
+        D: { bg: '#fce7f3', border: '#f472b6', text: '#831843' },
+        '': { bg: '#f1f5f9', border: '#94a3b8', text: '#0f172a' }
+      };
+
+      const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif';
+
+      const state = {
+        siteName: '',
+        showDate: false,
+        showEndCard: true,
+        bundles: []
+      };
+
+      const photoMetaMap = new Map();
+      const photoBufferMap = new Map();
+      const thumbUrlMap = new Map();
+      const fullUrlMap = new Map();
+      const cardCacheMap = new Map();
+
+      let db = null;
+      let persistTimer = null;
+      let cardPrebuildTimer = null;
+      let toastTimer = null;
+      let pendingLightboxPhotoId = null;
+      let pendingConfirmCallback = null;
+      let sharePlan = null;
+      let savePlan = null;
+      let isRestoring = false;
+      let lastShareFailedInfo = null;
+      let lastSaveFailedInfo = null;
+
+      const uid = (p) => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+
+      function getTodayString() {
+        const d = new Date();
+        return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function extFromMime(mime, fallbackName = '') {
+        const lower = (mime || '').toLowerCase();
+        if (lower.includes('png')) return 'png';
+        if (lower.includes('heic')) return 'heic';
+        if (lower.includes('heif')) return 'heif';
+        if (lower.includes('webp')) return 'webp';
+        if (lower.includes('gif')) return 'gif';
+        if (lower.includes('jpeg') || lower.includes('jpg')) return 'jpg';
+        const dot = fallbackName.lastIndexOf('.');
+        if (dot > -1 && fallbackName.length - dot <= 6) return fallbackName.slice(dot + 1).toLowerCase();
+        return 'jpg';
+      }
+
+      function inferMime(file) {
+        if (file && file.type) return file.type;
+        const name = (file && file.name ? file.name : '').toLowerCase();
+        if (name.endsWith('.png')) return 'image/png';
+        if (name.endsWith('.heic')) return 'image/heic';
+        if (name.endsWith('.heif')) return 'image/heif';
+        if (name.endsWith('.webp')) return 'image/webp';
+        if (name.endsWith('.gif')) return 'image/gif';
+        return 'image/jpeg';
+      }
+
+      function readFileAsArrayBuffer(file) {
+        if (typeof file.arrayBuffer === 'function') {
+          return file.arrayBuffer().catch(() => readWithFileReader(file));
+        }
+        return readWithFileReader(file);
+      }
+
+      function readWithFileReader(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(reader.error || new Error('파일 읽기 실패'));
+          reader.readAsArrayBuffer(file);
+        });
+      }
+
+      function showToast(msg, ms = 2400) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+      }
+
+      function setBanner(text, variant = 'loading', autoHideMs = 0) {
+        const banner = document.getElementById('statusBanner');
+        const label = document.getElementById('statusBannerText');
+        if (!text) {
+          banner.className = 'status-banner';
+          return;
+        }
+        label.textContent = text;
+        banner.className = `status-banner show${variant === 'ready' ? ' ready' : ''}${variant === 'error' ? ' error' : ''}`;
+        if (autoHideMs > 0) {
+          setTimeout(() => {
+            if (label.textContent === text) banner.className = 'status-banner';
+          }, autoHideMs);
+        }
+      }
+
+      function composeRoomLabel(bundle) {
+        const head = `${bundle.area || ''}${bundle.type || ''}`.trim();
+        const parts = [];
+        if (head) parts.push(head);
+        if (bundle.room1) parts.push(bundle.room1);
+        if (bundle.room2) parts.push(bundle.room2);
+        return parts.join(' ');
+      }
+
+      function createEmptyBundle(inheritFrom = null) {
+        const b = {
+          id: uid('bundle'),
+          area: inheritFrom ? (inheritFrom.area || '') : '',
+          type: inheritFrom ? (inheritFrom.type || '') : '',
+          room1: '',
+          room2: '',
+          roomLabel: ''
+        };
+        b.roomLabel = composeRoomLabel(b);
+        return { ...b, photoIds: [] };
+      }
+
+      function ensureAtLeastOneBundle() {
+        if (!state.bundles.length) state.bundles.push(createEmptyBundle());
+      }
+
+      // IndexedDB
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) {
+            reject(new Error('IndexedDB 미지원'));
+            return;
+          }
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const database = e.target.result;
+            if (!database.objectStoreNames.contains(STORE_META)) {
+              database.createObjectStore(STORE_META, { keyPath: 'id' });
+            }
+            if (!database.objectStoreNames.contains(STORE_PHOTOS)) {
+              database.createObjectStore(STORE_PHOTOS, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error('DB 열기 실패'));
+        });
+      }
+
+      function idbGet(store, key) {
+        return new Promise((resolve, reject) => {
+          const req = db.transaction(store, 'readonly').objectStore(store).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+      function idbGetAll(store) {
+        return new Promise((resolve, reject) => {
+          const req = db.transaction(store, 'readonly').objectStore(store).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+      function idbPut(store, val) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(store, 'readwrite');
+          tx.objectStore(store).put(val);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+      function idbDelete(store, key) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(store, 'readwrite');
+          tx.objectStore(store).delete(key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+      function idbClear(store) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(store, 'readwrite');
+          tx.objectStore(store).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function schedulePersistState() {
+        clearTimeout(persistTimer);
+        persistTimer = setTimeout(persistStateNow, 100);
+      }
+
+      async function persistStateNow() {
+        if (!db) return;
+        const payload = {
+          id: 'appState',
+          siteName: state.siteName,
+          showDate: state.showDate,
+          showEndCard: state.showEndCard,
+          bundles: state.bundles.map((b) => ({
+            id: b.id, area: b.area, type: b.type, room1: b.room1, room2: b.room2,
+            roomLabel: b.roomLabel, photoIds: b.photoIds.slice()
+          })),
+          updatedAt: Date.now()
+        };
+        try { await idbPut(STORE_META, payload); } catch (e) { console.warn(e); }
+      }
+
+      async function persistPhotoRecord(meta, arrayBuffer, thumbBuffer = null) {
+        if (!db) return;
+        try {
+          await idbPut(STORE_PHOTOS, {
+            id: meta.id, bundleId: meta.bundleId, order: meta.order,
+            name: meta.name, type: meta.type, size: meta.size,
+            source: meta.source, savedToAlbum: !!meta.savedToAlbum,
+            createdAt: meta.createdAt, data: arrayBuffer, thumb: thumbBuffer
+          });
+        } catch (err) {
+          console.warn('사진 저장 실패:', err);
+          setBanner('기기 저장 공간이 부족해 사진 일부가 임시 보관될 수 있습니다.', 'error', 5000);
+        }
+      }
+
+      async function updatePhotoSavedFlagInDB(photoId, saved) {
+        if (!db) return;
+        try {
+          const rec = await idbGet(STORE_PHOTOS, photoId);
+          if (rec) {
+            rec.savedToAlbum = !!saved;
+            await idbPut(STORE_PHOTOS, rec);
+          }
+        } catch (e) {}
+      }
+
+      // 썸네일 생성 (원본 바이트는 절대 변경하지 않음)
+      async function createThumbnailBuffer(arrayBuffer, mimeType) {
+        try {
+          const url = URL.createObjectURL(new Blob([arrayBuffer], { type: mimeType || 'image/jpeg' }));
+          try {
+            const img = await loadImage(url);
+            const maxDim = 320;
+            const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+            const w = Math.max(1, Math.round(img.naturalWidth * scale));
+            const h = Math.max(1, Math.round(img.naturalHeight * scale));
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            const tb = await canvasToBlob(c, 'image/jpeg', 0.76);
+            return tb ? await tb.arrayBuffer() : null;
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = src;
+        });
+      }
+
+      function canvasToBlob(canvas, type = 'image/jpeg', quality = 0.92) {
+        return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+      }
+
+      function getThumbUrl(photoId) {
+        if (thumbUrlMap.has(photoId)) return thumbUrlMap.get(photoId);
+        const buf = photoBufferMap.get(photoId);
+        const meta = photoMetaMap.get(photoId);
+        if (buf && meta) {
+          const url = URL.createObjectURL(new Blob([buf], { type: meta.type || 'image/jpeg' }));
+          thumbUrlMap.set(photoId, url);
+          return url;
+        }
+        return '';
+      }
+
+      function getFullPhotoUrl(photoId) {
+        if (fullUrlMap.has(photoId)) return fullUrlMap.get(photoId);
+        const buf = photoBufferMap.get(photoId);
+        const meta = photoMetaMap.get(photoId);
+        if (buf && meta) {
+          const url = URL.createObjectURL(new Blob([buf], { type: meta.type || 'image/jpeg' }));
+          fullUrlMap.set(photoId, url);
+          return url;
+        }
+        return '';
+      }
+
+      function revokePhotoUrls(photoId) {
+        if (thumbUrlMap.has(photoId)) { URL.revokeObjectURL(thumbUrlMap.get(photoId)); thumbUrlMap.delete(photoId); }
+        if (fullUrlMap.has(photoId)) { URL.revokeObjectURL(fullUrlMap.get(photoId)); fullUrlMap.delete(photoId); }
+      }
+
+      // 복원 직후 바이트를 미리 메모리로 읽어둠
+      async function restoreFromIDB() {
+        isRestoring = true;
+        try {
+          db = await openDB();
+          const savedState = await idbGet(STORE_META, 'appState');
+          const allPhotos = await idbGetAll(STORE_PHOTOS);
+
+          if (savedState && Array.isArray(savedState.bundles) && savedState.bundles.length > 0) {
+            state.siteName = savedState.siteName || '';
+            state.showDate = !!savedState.showDate;
+            state.showEndCard = savedState.showEndCard !== undefined ? !!savedState.showEndCard : true;
+            state.bundles = savedState.bundles.map((b) => ({
+              id: b.id || uid('bundle'),
+              area: b.area || '',
+              type: b.type || '',
+              room1: b.room1 || '',
+              room2: b.room2 || '',
+              roomLabel: b.roomLabel !== undefined ? b.roomLabel : composeRoomLabel(b),
+              photoIds: Array.isArray(b.photoIds) ? b.photoIds.slice() : []
+            }));
+          } else {
+            ensureAtLeastOneBundle();
+          }
+
+          if (allPhotos.length > 0) {
+            setBanner(`복원된 사진 ${allPhotos.length}장 메모리로 불러오는 중...`, 'loading');
+            const recordMap = new Map(allPhotos.map((p) => [p.id, p]));
+            const validIds = new Set();
+
+            for (const b of state.bundles) {
+              const ordered = [];
+              for (let i = 0; i < b.photoIds.length; i++) {
+                const pid = b.photoIds[i];
+                const rec = recordMap.get(pid);
+                if (!rec || !rec.data) continue;
+                validIds.add(pid);
+                ordered.push(pid);
+                photoMetaMap.set(pid, {
+                  id: rec.id, bundleId: b.id, order: i,
+                  name: rec.name || `photo_${i + 1}.jpg`,
+                  type: rec.type || 'image/jpeg',
+                  size: rec.size || rec.data.byteLength,
+                  source: rec.source || 'camera',
+                  savedToAlbum: !!rec.savedToAlbum,
+                  createdAt: rec.createdAt || Date.now(),
+                  restoredFromIdb: true
+                });
+                photoBufferMap.set(pid, rec.data);
+                if (rec.thumb) {
+                  thumbUrlMap.set(pid, URL.createObjectURL(new Blob([rec.thumb], { type: 'image/jpeg' })));
+                } else {
+                  getThumbUrl(pid);
+                }
+              }
+              b.photoIds = ordered;
+            }
+
+            for (const rec of allPhotos) {
+              if (!validIds.has(rec.id)) await idbDelete(STORE_PHOTOS, rec.id).catch(() => {});
+            }
+
+            if (validIds.size > 0) {
+              setBanner(`복원 완료: 사진 ${validIds.size}장 메모리 준비됨`, 'ready', 4000);
+            } else {
+              setBanner('');
+            }
+          }
+        } catch (err) {
+          console.warn('복원 실패:', err);
+          ensureAtLeastOneBundle();
+          setBanner('저장소 연결에 실패했습니다. (일시 보관 모드)', 'error', 4500);
+        } finally {
+          isRestoring = false;
+        }
+      }
+
+      // 캔버스 유틸
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function wrapLines(ctx, text, maxWidth) {
+        const raw = (text || '').trim();
+        if (!raw) return [];
+        const words = raw.split(/\s+/);
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? `${line} ${w}` : w;
+          if (ctx.measureText(test).width <= maxWidth) {
+            line = test;
+          } else {
+            if (line) lines.push(line);
+            if (ctx.measureText(w).width > maxWidth) {
+              let chunk = '';
+              for (const ch of w) {
+                if (ctx.measureText(chunk + ch).width <= maxWidth) chunk += ch;
+                else { if (chunk) lines.push(chunk); chunk = ch; }
+              }
+              line = chunk;
+            } else {
+              line = w;
+            }
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function renderSiteCardCanvas(siteName, showDate) {
+        const W = 1200, H = 800;
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(0, 0, W, 38);
+        ctx.fillRect(0, H - 38, W, 38);
+
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+        ctx.lineWidth = 4;
+        drawRoundedRect(ctx, 48, 78, W - 96, H - 156, 30);
+        ctx.stroke();
+
+        ctx.fillStyle = '#facc15';
+        drawRoundedRect(ctx, W / 2 - 170, 126, 340, 62, 31);
+        ctx.fill();
+        ctx.fillStyle = '#111827';
+        ctx.font = `900 32px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('현장 시공 사진', W / 2, 158);
+
+        const title = (siteName || '').trim() || '현장명 미입력';
+        const maxW = W - 180;
+        let fs = 112, lines = [];
+        while (fs >= 56) {
+          ctx.font = `900 ${fs}px ${FONT_FAMILY}`;
+          lines = wrapLines(ctx, title, maxW);
+          if (lines.length <= 3) break;
+          fs -= 8;
+        }
+        ctx.fillStyle = '#ffffff';
+        const lh = fs * 1.24;
+        const totalH = lines.length * lh;
+        let y = (showDate ? H / 2 - 6 : H / 2 + 24) - totalH / 2 + lh / 2;
+        for (const ln of lines) { ctx.fillText(ln, W / 2, y); y += lh; }
+
+        if (showDate) {
+          ctx.fillStyle = '#fde047';
+          ctx.font = `800 44px ${FONT_FAMILY}`;
+          ctx.fillText(getTodayString(), W / 2, H - 134);
+        }
+        return c;
+      }
+
+      function renderRoomCardCanvas(bundle, displayIndex, showDate) {
+        const W = 1200, H = 800;
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+        const style = TYPE_STYLES[bundle.type] || TYPE_STYLES[''];
+
+        ctx.fillStyle = style.bg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = style.border;
+        ctx.lineWidth = 22;
+        ctx.strokeRect(11, 11, W - 22, H - 22);
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        ctx.lineWidth = 5;
+        drawRoundedRect(ctx, 44, 44, W - 88, H - 88, 28);
+        ctx.stroke();
+
+        ctx.fillStyle = '#111827';
+        drawRoundedRect(ctx, 76, 76, 128, 92, 22);
+        ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.font = `900 54px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(displayIndex + 1), 140, 124);
+
+        if (showDate) {
+          ctx.fillStyle = style.text;
+          ctx.globalAlpha = 0.8;
+          ctx.font = `800 38px ${FONT_FAMILY}`;
+          ctx.textAlign = 'right';
+          ctx.fillText(getTodayString(), W - 80, 122);
+          ctx.globalAlpha = 1;
+        }
+
+        const rawLabel = (bundle.roomLabel || '').trim() || `방 ${displayIndex + 1}`;
+        const maxW = W - 180;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = style.text;
+
+        const tokens = rawLabel.split(/\s+/);
+        if (tokens.length >= 2 && /^\d{2,3}[A-D]?$/i.test(tokens[0])) {
+          const t1 = tokens[0];
+          const t2 = tokens.slice(1).join(' ');
+          let s1 = 186;
+          while (s1 >= 88) {
+            ctx.font = `900 ${s1}px ${FONT_FAMILY}`;
+            if (ctx.measureText(t1).width <= maxW) break;
+            s1 -= 8;
+          }
+          let s2 = 140, w2 = [];
+          while (s2 >= 62) {
+            ctx.font = `900 ${s2}px ${FONT_FAMILY}`;
+            w2 = wrapLines(ctx, t2, maxW);
+            if (w2.length <= 2) break;
+            s2 -= 8;
+          }
+          const h1 = s1 * 1.1;
+          const h2 = w2.length * (s2 * 1.18);
+          let y = H / 2 + 28 - (h1 + 26 + h2) / 2;
+          ctx.font = `900 ${s1}px ${FONT_FAMILY}`;
+          ctx.fillText(t1, W / 2, y + h1 / 2);
+          y += h1 + 26;
+          ctx.font = `900 ${s2}px ${FONT_FAMILY}`;
+          for (const ln of w2) {
+            ctx.fillText(ln, W / 2, y + (s2 * 1.18) / 2);
+            y += s2 * 1.18;
+          }
+        } else {
+          let fs = 156, lines = [];
+          while (fs >= 62) {
+            ctx.font = `900 ${fs}px ${FONT_FAMILY}`;
+            lines = wrapLines(ctx, rawLabel, maxW);
+            if (lines.length <= 3) break;
+            fs -= 8;
+          }
+          const lh = fs * 1.2;
+          let y = H / 2 + 26 - (lines.length * lh) / 2 + lh / 2;
+          for (const ln of lines) { ctx.fillText(ln, W / 2, y); y += lh; }
+        }
+
+        ctx.fillStyle = style.text;
+        ctx.globalAlpha = 0.72;
+        ctx.font = `800 34px ${FONT_FAMILY}`;
+        ctx.fillText(`사진 ${bundle.photoIds.length}장`, W / 2, H - 84);
+        ctx.globalAlpha = 1;
+        return c;
+      }
+
+      // 화살표 카드: 검은 배경, 굵은 노란색 양방향 화살표(↔) 정중앙, 좌우 50% 확장 (2400×680)
+      function renderArrowCardCanvas() {
+        const W = 2400, H = 680;
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, W, H);
+
+        const cy = H / 2;
+        const leftX = 72;
+        const rightX = W - 72;
+        const headLen = 290;
+        const headHalfH = 225;
+        const shaftHalfH = 92;
+
+        ctx.fillStyle = '#ffe100';
+        ctx.beginPath();
+        ctx.moveTo(leftX, cy);
+        ctx.lineTo(leftX + headLen, cy - headHalfH);
+        ctx.lineTo(leftX + headLen, cy - shaftHalfH);
+        ctx.lineTo(rightX - headLen, cy - shaftHalfH);
+        ctx.lineTo(rightX - headLen, cy - headHalfH);
+        ctx.lineTo(rightX, cy);
+        ctx.lineTo(rightX - headLen, cy + headHalfH);
+        ctx.lineTo(rightX - headLen, cy + shaftHalfH);
+        ctx.lineTo(leftX + headLen, cy + shaftHalfH);
+        ctx.lineTo(leftX + headLen, cy + headHalfH);
+        ctx.closePath();
+        ctx.fill();
+        return c;
+      }
+
+      // 마무리 카드: 가로로 긴 카드 (1800×520)
+      function renderEndCardCanvas(siteName, roomCount, totalPhotos, showDate) {
+        const W = 1800, H = 520;
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(0, 0, 44, H);
+        ctx.fillRect(W - 44, 0, 44, H);
+        ctx.fillRect(44, 0, W - 88, 16);
+        ctx.fillRect(44, H - 16, W - 88, 16);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#facc15';
+        ctx.font = `900 112px ${FONT_FAMILY}`;
+        ctx.fillText('촬영 완료 · 이상입니다', W / 2, H / 2 - 44);
+
+        const sitePart = (siteName || '').trim() ? `${siteName.trim()}  |  ` : '';
+        const summaryLine = `${sitePart}방 ${roomCount}개 · 사진 ${totalPhotos}장${showDate ? `  |  ${getTodayString()}` : ''}`;
+        let subSize = 48;
+        while (subSize >= 28) {
+          ctx.font = `800 ${subSize}px ${FONT_FAMILY}`;
+          if (ctx.measureText(summaryLine).width <= W - 180) break;
+          subSize -= 4;
+        }
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(summaryLine, W / 2, H / 2 + 88);
+        return c;
+      }
+
+      async function getOrRenderCard(key, renderFn, fileName) {
+        if (cardCacheMap.has(key)) return cardCacheMap.get(key);
+        const canvas = renderFn();
+        const blob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
+        const buffer = await blob.arrayBuffer();
+        const entry = { key, buffer, type: 'image/jpeg', name: fileName };
+        cardCacheMap.set(key, entry);
+        return entry;
+      }
+
+      function getActiveBundles() {
+        return state.bundles.filter((b) => b.photoIds.length > 0);
+      }
+
+      function scheduleCardPrebuild() {
+        clearTimeout(cardPrebuildTimer);
+        cardPrebuildTimer = setTimeout(() => { prebuildAllCards().catch(() => {}); }, 220);
+      }
+
+      async function prebuildAllCards() {
+        const active = getActiveBundles();
+        const totalPhotos = active.reduce((s, b) => s + b.photoIds.length, 0);
+        const dateKey = state.showDate ? getTodayString() : 'nodate';
+
+        await getOrRenderCard(`site|${state.siteName}|${dateKey}`, () => renderSiteCardCanvas(state.siteName, state.showDate), '현장명.jpg');
+        await getOrRenderCard('arrow|v2', () => renderArrowCardCanvas(), '화살표.jpg');
+        for (let i = 0; i < active.length; i++) {
+          const b = active[i];
+          await getOrRenderCard(
+            `room|${b.id}|${i}|${b.type}|${b.roomLabel}|${b.photoIds.length}|${dateKey}`,
+            () => renderRoomCardCanvas(b, i, state.showDate),
+            `방위치_${i + 1}.jpg`
+          );
+        }
+        if (state.showEndCard) {
+          await getOrRenderCard(
+            `end|${state.siteName}|${active.length}|${totalPhotos}|${dateKey}`,
+            () => renderEndCardCanvas(state.siteName, active.length, totalPhotos, state.showDate),
+            '마무리.jpg'
+          );
+        }
+      }
+
+      function countPlannedShareItems() {
+        const active = getActiveBundles();
+        if (!active.length) return 0;
+        let count = 1;
+        active.forEach((b, i) => {
+          if (i > 0) count += 1;
+          count += 1 + b.photoIds.length;
+        });
+        if (state.showEndCard) count += 1;
+        return count;
+      }
+
+      function countUnsavedCameraPhotos() {
+        let count = 0;
+        for (const b of state.bundles) {
+          for (const pid of b.photoIds) {
+            const m = photoMetaMap.get(pid);
+            if (m && m.source === 'camera' && !m.savedToAlbum) count++;
+          }
+        }
+        return count;
+      }
+
+      function getUnsavedCameraPhotoIdsInOrder() {
+        const ids = [];
+        for (const b of state.bundles) {
+          for (const pid of b.photoIds) {
+            const m = photoMetaMap.get(pid);
+            if (m && m.source === 'camera' && !m.savedToAlbum) ids.push(pid);
+          }
+        }
+        return ids;
+      }
+
+      function hasAnyRestoredPhoto(activeBundles) {
+        return activeBundles.some((b) =>
+          b.photoIds.some((pid) => {
+            const m = photoMetaMap.get(pid);
+            return m && m.restoredFromIdb;
+          })
+        );
+      }
+
+      function assemblePlanFromBlocks(active, roomBlocks, endCard) {
+        const restoredMode = hasAnyRestoredPhoto(active);
+        const totalItems = roomBlocks.reduce((s, r) => s + r.items.length, 0) + (endCard ? 1 : 0);
+        const batches = [];
+
+        if (restoredMode) {
+          for (const rb of roomBlocks) {
+            if (rb.items.length <= MAX_BUBBLE) {
+              batches.push({
+                id: `b_room_${rb.index}`,
+                label: rb.index === 0 ? `현장명 + ${rb.name}` : `↔ ${rb.name}`,
+                detail: rb.index === 0
+                  ? `현장명 카드 · 방위치 카드 · 사진 ${rb.photoCount}장`
+                  : `화살표 카드 · 방위치 카드 · 사진 ${rb.photoCount}장`,
+                items: rb.items,
+                done: false
+              });
+            } else {
+              const partTotal = Math.ceil(rb.items.length / MAX_BUBBLE);
+              for (let start = 0; start < rb.items.length; start += MAX_BUBBLE) {
+                const slice = rb.items.slice(start, start + MAX_BUBBLE);
+                const partNo = Math.floor(start / MAX_BUBBLE) + 1;
+                batches.push({
+                  id: `b_room_${rb.index}_${partNo}`,
+                  label: `${rb.index === 0 && partNo === 1 ? '현장명 + ' : (rb.index > 0 && partNo === 1 ? '↔ ' : '')}${rb.name} (${partNo}/${partTotal})`,
+                  detail: `카드·사진 ${slice.length}장`,
+                  items: slice,
+                  done: false
+                });
+              }
+            }
+          }
+          if (endCard) {
+            batches.push({
+              id: 'b_end',
+              label: '마무리 카드',
+              detail: '가로형 마무리 카드 1장',
+              items: [{ kind: 'card', card: endCard, label: '마무리' }],
+              done: false
+            });
+          }
+          return {
+            reason: '복원된 사진이 포함되어 순서가 섞이지 않도록 방위치마다 차례로 나눠 보냅니다. (현장명은 1번 방과 함께, 마무리 카드는 따로 마지막)',
+            totalItems,
+            batches
+          };
+        }
+
+        if (totalItems <= MAX_BUBBLE) {
+          const allItems = [];
+          roomBlocks.forEach((rb) => allItems.push(...rb.items));
+          if (endCard) allItems.push({ kind: 'card', card: endCard, label: '마무리' });
+          return {
+            reason: '전체 30장 이내로 한 번에 전송합니다.',
+            totalItems,
+            batches: [{
+              id: 'b_all',
+              label: '전체 한 번에 보내기',
+              detail: `총 ${totalItems}장`,
+              items: allItems,
+              done: false
+            }]
+          };
+        }
+
+        let currentItems = [];
+        let currentNames = [];
+        const flushCurrent = () => {
+          if (!currentItems.length) return;
+          batches.push({
+            id: `b_chunk_${batches.length}`,
+            label: currentNames.join(' · '),
+            detail: `카드·사진 ${currentItems.length}장`,
+            items: currentItems,
+            done: false
+          });
+          currentItems = [];
+          currentNames = [];
+        };
+
+        for (const rb of roomBlocks) {
+          if (rb.items.length > MAX_BUBBLE) {
+            flushCurrent();
+            const partTotal = Math.ceil(rb.items.length / MAX_BUBBLE);
+            for (let start = 0; start < rb.items.length; start += MAX_BUBBLE) {
+              const slice = rb.items.slice(start, start + MAX_BUBBLE);
+              const partNo = Math.floor(start / MAX_BUBBLE) + 1;
+              const partLabel = `${rb.name} (${partNo}/${partTotal})`;
+              if (partNo < partTotal) {
+                batches.push({
+                  id: `b_chunk_${batches.length}`,
+                  label: partLabel,
+                  detail: `카드·사진 ${slice.length}장`,
+                  items: slice,
+                  done: false
+                });
+              } else {
+                currentItems.push(...slice);
+                currentNames.push(partLabel);
+              }
+            }
+            continue;
+          }
+          if (currentItems.length > 0 && currentItems.length + rb.items.length > MAX_BUBBLE) {
+            flushCurrent();
+          }
+          currentItems.push(...rb.items);
+          currentNames.push(rb.index === 0 ? `현장명+${rb.name}` : `↔ ${rb.name}`);
+        }
+
+        if (endCard) {
+          if (currentItems.length > 0 && currentItems.length + 1 > MAX_BUBBLE) flushCurrent();
+          currentItems.push({ kind: 'card', card: endCard, label: '마무리' });
+          currentNames.push('마무리');
+        }
+        flushCurrent();
+
+        return {
+          reason: `전체 ${totalItems}장으로 30장을 넘어 방 경계에서 ${batches.length}번 나눠 보냅니다.`,
+          totalItems,
+          batches
+        };
+      }
+
+      function buildSharePlanSync() {
+        const active = getActiveBundles();
+        if (!active.length) return null;
+        const dateKey = state.showDate ? getTodayString() : 'nodate';
+        const totalPhotos = active.reduce((s, b) => s + b.photoIds.length, 0);
+
+        const siteKey = `site|${state.siteName}|${dateKey}`;
+        const arrowKey = 'arrow|v2';
+        const endKey = `end|${state.siteName}|${active.length}|${totalPhotos}|${dateKey}`;
+        if (!cardCacheMap.has(siteKey) || !cardCacheMap.has(arrowKey)) return null;
+        if (state.showEndCard && !cardCacheMap.has(endKey)) return null;
+
+        const siteCard = cardCacheMap.get(siteKey);
+        const arrowCard = cardCacheMap.get(arrowKey);
+        const endCard = state.showEndCard ? cardCacheMap.get(endKey) : null;
+
+        const roomBlocks = [];
+        for (let i = 0; i < active.length; i++) {
+          const b = active[i];
+          const rKey = `room|${b.id}|${i}|${b.type}|${b.roomLabel}|${b.photoIds.length}|${dateKey}`;
+          if (!cardCacheMap.has(rKey)) return null;
+          const items = [];
+          items.push({ kind: 'card', card: i === 0 ? siteCard : arrowCard, label: i === 0 ? '현장명' : '↔' });
+          items.push({ kind: 'card', card: cardCacheMap.get(rKey), label: b.roomLabel || `방 ${i + 1}` });
+          for (let p = 0; p < b.photoIds.length; p++) items.push({ kind: 'photo', photoId: b.photoIds[p], photoIdx: p + 1 });
+          roomBlocks.push({ index: i, name: b.roomLabel || `방 ${i + 1}`, photoCount: b.photoIds.length, items });
+        }
+        return assemblePlanFromBlocks(active, roomBlocks, endCard);
+      }
+
+      async function buildSharePlan() {
+        const active = getActiveBundles();
+        if (!active.length) return null;
+        await prebuildAllCards();
+        const dateKey = state.showDate ? getTodayString() : 'nodate';
+        const totalPhotos = active.reduce((s, b) => s + b.photoIds.length, 0);
+
+        const siteCard = await getOrRenderCard(`site|${state.siteName}|${dateKey}`, () => renderSiteCardCanvas(state.siteName, state.showDate), '현장명.jpg');
+        const arrowCard = await getOrRenderCard('arrow|v2', () => renderArrowCardCanvas(), '화살표.jpg');
+        const endCard = state.showEndCard
+          ? await getOrRenderCard(`end|${state.siteName}|${active.length}|${totalPhotos}|${dateKey}`, () => renderEndCardCanvas(state.siteName, active.length, totalPhotos, state.showDate), '마무리.jpg')
+          : null;
+
+        const roomBlocks = [];
+        for (let i = 0; i < active.length; i++) {
+          const b = active[i];
+          const roomCard = await getOrRenderCard(
+            `room|${b.id}|${i}|${b.type}|${b.roomLabel}|${b.photoIds.length}|${dateKey}`,
+            () => renderRoomCardCanvas(b, i, state.showDate),
+            `방위치_${i + 1}.jpg`
+          );
+          const items = [];
+          items.push({ kind: 'card', card: i === 0 ? siteCard : arrowCard, label: i === 0 ? '현장명' : '↔' });
+          items.push({ kind: 'card', card: roomCard, label: b.roomLabel || `방 ${i + 1}` });
+          for (let p = 0; p < b.photoIds.length; p++) items.push({ kind: 'photo', photoId: b.photoIds[p], photoIdx: p + 1 });
+          roomBlocks.push({ index: i, name: b.roomLabel || `방 ${i + 1}`, photoCount: b.photoIds.length, items });
+        }
+        return assemblePlanFromBlocks(active, roomBlocks, endCard);
+      }
+
+      function buildOrderedFiles(items, seqOffset = 0) {
+        const baseTime = Date.now() - (items.length + 20) * 1000;
+        const files = [];
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          const num = String(seqOffset + i + 1).padStart(3, '0');
+          const lm = baseTime + i * 1000;
+          if (it.kind === 'card') {
+            files.push(new File([it.card.buffer], `${num}_${it.card.name}`, {
+              type: it.card.type || 'image/jpeg', lastModified: lm
+            }));
+          } else {
+            const meta = photoMetaMap.get(it.photoId);
+            const buf = photoBufferMap.get(it.photoId);
+            if (!meta || !buf) continue;
+            const ext = extFromMime(meta.type, meta.name);
+            files.push(new File([buf], `${num}_photo_${String(it.photoIdx).padStart(2, '0')}.${ext}`, {
+              type: meta.type || 'image/jpeg', lastModified: lm
+            }));
+          }
+        }
+        return files;
+      }
+
+      // 실패 이유 한국어 변환
+      function describeShareFailure(res) {
+        if (res.reason === 'unsupported') {
+          return {
+            title: '이 브라우저에서는 사진 파일 공유를 지원하지 않습니다.',
+            detail: '아이폰 Safari(https:// 주소)에서 열면 카카오톡으로 바로 보낼 수 있습니다.'
+          };
+        }
+        if (res.reason === 'empty') {
+          return { title: '전송할 사진 파일이 비어 있습니다.', detail: '사진을 다시 추가한 뒤 시도해 주세요.' };
+        }
+        const err = res.error;
+        const name = err && err.name ? err.name : '오류';
+        const msg = err && err.message ? err.message : '';
+        if (name === 'NotAllowedError') {
+          return {
+            title: '브라우저 보안 제한으로 공유 창이 바로 열리지 않았습니다.',
+            detail: `아래 [다시 시도] 버튼을 직접 눌러 주세요. (${name}${msg ? ': ' + msg : ''})`
+          };
+        }
+        if (name === 'TypeError') {
+          return {
+            title: '공유할 파일 형식 또는 용량을 기기에서 처리하지 못했습니다.',
+            detail: `${name}${msg ? ': ' + msg : ''}`
+          };
+        }
+        return {
+          title: '공유 창을 여는 중 문제가 발생했습니다.',
+          detail: `${name}${msg ? ': ' + msg : ' (네트워크·메모리 상태 확인 후 다시 시도)'}`
+        };
+      }
+
+      async function invokeShareFiles(files) {
+        if (!files || !files.length) return { ok: false, reason: 'empty' };
+        if (typeof navigator.share !== 'function') return { ok: false, reason: 'unsupported' };
+        if (navigator.canShare) {
+          let can = false;
+          try { can = navigator.canShare({ files }); } catch (e) { can = false; }
+          if (!can) return { ok: false, reason: 'unsupported' };
+        }
+        try {
+          await navigator.share({ files });
+          return { ok: true };
+        } catch (err) {
+          if (err && err.name === 'AbortError') return { ok: false, reason: 'abort' };
+          return { ok: false, reason: 'error', error: err };
+        }
+      }
+
+      // 누른 버튼 바로 위에 뜨는 확인창
+      function openConfirmAbove(anchorEl, title, desc, confirmLabel, onConfirm) {
+        pendingConfirmCallback = onConfirm;
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmDesc').textContent = desc || '';
+        document.getElementById('confirmOkBtn').textContent = confirmLabel || '삭제';
+
+        const backdrop = document.getElementById('confirmBackdrop');
+        const pop = document.getElementById('confirmPopover');
+        backdrop.classList.add('open');
+
+        // 먼저 치수 계산 후 누른 버튼 바로 위에 정확히 배치
+        pop.style.left = '12px';
+        pop.style.top = '0px';
+        pop.style.bottom = 'auto';
+
+        const popRect = pop.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const anchorRect = anchorEl ? anchorEl.getBoundingClientRect() : {
+          left: vw / 2 - 40, right: vw / 2 + 40, top: vh / 2, bottom: vh / 2
+        };
+
+        // 가로: 버튼 중앙 정렬, 화면 양쪽 12px 여백 보장
+        let left = (anchorRect.left + anchorRect.right) / 2 - popRect.width / 2;
+        left = Math.max(12, Math.min(vw - popRect.width - 12, left));
+
+        // 세로: 버튼 바로 위(8px 간격). 맨 위라 공간이 부족하면 바로 아래로 배치
+        let top = anchorRect.top - popRect.height - 10;
+        if (top < 12) {
+          top = Math.min(vh - popRect.height - 12, anchorRect.bottom + 10);
+        }
+
+        pop.style.left = `${Math.round(left)}px`;
+        pop.style.top = `${Math.round(top)}px`;
+      }
+
+      function closeConfirm() {
+        pendingConfirmCallback = null;
+        document.getElementById('confirmBackdrop').classList.remove('open');
+      }
+
+      // 사진 추가 (가장 중요: 즉시 썸네일 반영 + 실패 시 화면 표시!)
+      async function handleFilesAdded(bundleId, fileList, source, inputEl) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+
+        const bundle = state.bundles.find((b) => b.id === bundleId);
+        if (!bundle) {
+          if (inputEl) inputEl.value = '';
+          return;
+        }
+
+        setBanner(`${source === 'camera' ? '촬영 사진' : '앨범 사진'} ${files.length}장 불러오는 중...`, 'loading');
+        let added = 0;
+        let failed = 0;
+        const pendingPersist = [];
+
+        try {
+          for (const file of files) {
+            try {
+              const arrayBuffer = await readFileAsArrayBuffer(file);
+              if (!arrayBuffer || arrayBuffer.byteLength === 0) throw new Error('빈 파일');
+
+              const photoId = uid('photo');
+              const mime = inferMime(file);
+              const order = bundle.photoIds.length;
+              const meta = {
+                id: photoId,
+                bundleId,
+                order,
+                name: file.name || `photo_${order + 1}.${extFromMime(mime)}`,
+                type: mime,
+                size: arrayBuffer.byteLength,
+                source,
+                savedToAlbum: source === 'album',
+                createdAt: Date.now(),
+                restoredFromIdb: false
+              };
+
+              // 메모리 등록 + 즉시 ObjectURL 썸네일 생성 (IndexedDB/리사이즈 대기 전에 화면 표시!)
+              photoMetaMap.set(photoId, meta);
+              photoBufferMap.set(photoId, arrayBuffer);
+              thumbUrlMap.set(photoId, URL.createObjectURL(new Blob([arrayBuffer], { type: mime })));
+              bundle.photoIds.push(photoId);
+              added++;
+
+              pendingPersist.push({ meta, arrayBuffer, mime });
+            } catch (err) {
+              console.warn('사진 읽기 실패:', err);
+              failed++;
+            }
+          }
+
+          // 즉시 화면 갱신!
+          renderAll();
+          await persistStateNow();
+
+          // 백그라운드에서 IndexedDB 저장 및 경량 썸네일 생성
+          for (const item of pendingPersist) {
+            const thumbBuf = await createThumbnailBuffer(item.arrayBuffer, item.mime);
+            await persistPhotoRecord(item.meta, item.arrayBuffer, thumbBuf);
+          }
+
+          scheduleCardPrebuild();
+
+          if (added > 0 && failed === 0) {
+            setBanner('', 'ready');
+            showToast(source === 'camera' ? `촬영 사진 ${added}장 추가됨` : `앨범 사진 ${added}장 추가됨`);
+          } else if (added > 0 && failed > 0) {
+            setBanner(`사진 ${added}장 추가됨 (${failed}장 읽기 실패)`, 'error', 4500);
+          } else {
+            setBanner('사진을 불러오지 못했습니다. 다시 선택해 주세요.', 'error', 4500);
+          }
+        } finally {
+          if (inputEl) inputEl.value = '';
+        }
+      }
+
+      // 묶음 순서 변경
+      async function moveBundle(idx, dir) {
+        const target = idx + dir;
+        if (target < 0 || target >= state.bundles.length) return;
+        const arr = state.bundles;
+        [arr[idx], arr[target]] = [arr[target], arr[idx]];
+        cardCacheMap.clear();
+        await persistStateNow();
+        scheduleCardPrebuild();
+        renderAll();
+        showToast(`${target + 1}번으로 이동됨`);
+      }
+
+      // 사진 순서 변경
+      async function movePhoto(bundleId, photoId, dir) {
+        const bundle = state.bundles.find((b) => b.id === bundleId);
+        if (!bundle) return;
+        const idx = bundle.photoIds.indexOf(photoId);
+        const target = idx + dir;
+        if (idx === -1 || target < 0 || target >= bundle.photoIds.length) return;
+        const ids = bundle.photoIds;
+        [ids[idx], ids[target]] = [ids[target], ids[idx]];
+        ids.forEach((pid, i) => {
+          const m = photoMetaMap.get(pid);
+          if (m) m.order = i;
+        });
+        await persistStateNow();
+        renderAll();
+        if (pendingLightboxPhotoId === photoId) refreshLightboxControls(photoId);
+      }
+
+      // 사진 삭제
+      async function deletePhotoConfirmed(bundleId, photoId) {
+        const bundle = state.bundles.find((b) => b.id === bundleId);
+        if (!bundle) return;
+        bundle.photoIds = bundle.photoIds.filter((id) => id !== photoId);
+        photoMetaMap.delete(photoId);
+        photoBufferMap.delete(photoId);
+        revokePhotoUrls(photoId);
+        if (db) await idbDelete(STORE_PHOTOS, photoId).catch(() => {});
+        await persistStateNow();
+        scheduleCardPrebuild();
+        renderAll();
+        showToast('사진 1장을 삭제했습니다.');
+      }
+
+      // 묶음 삭제
+      async function deleteBundleConfirmed(bundleId) {
+        const bundle = state.bundles.find((b) => b.id === bundleId);
+        if (!bundle) return;
+        for (const pid of bundle.photoIds) {
+          photoMetaMap.delete(pid);
+          photoBufferMap.delete(pid);
+          revokePhotoUrls(pid);
+          if (db) await idbDelete(STORE_PHOTOS, pid).catch(() => {});
+        }
+        state.bundles = state.bundles.filter((b) => b.id !== bundleId);
+        ensureAtLeastOneBundle();
+        cardCacheMap.clear();
+        await persistStateNow();
+        scheduleCardPrebuild();
+        renderAll();
+        showToast('묶음을 삭제했습니다.');
+      }
+
+      // 전체 초기화
+      async function resetAll() {
+        for (const pid of Array.from(photoMetaMap.keys())) revokePhotoUrls(pid);
+        photoMetaMap.clear();
+        photoBufferMap.clear();
+        cardCacheMap.clear();
+        state.siteName = '';
+        state.showDate = false;
+        state.showEndCard = true;
+        state.bundles = [createEmptyBundle()];
+        if (db) {
+          await idbClear(STORE_PHOTOS).catch(() => {});
+          await idbClear(STORE_META).catch(() => {});
+        }
+        await persistStateNow();
+        setBanner('');
+        renderAll();
+        showToast('모두 초기화했습니다.');
+      }
+
+      // 하단 저장 버튼 (촬영 미저장만, 30장 초과 분할 저장)
+      async function handleSaveButtonClick() {
+        const unsavedIds = getUnsavedCameraPhotoIdsInOrder();
+        if (!unsavedIds.length) {
+          showToast('저장할 촬영 사진이 없습니다.');
+          return;
+        }
+        const batches = [];
+        for (let i = 0; i < unsavedIds.length; i += MAX_BUBBLE) {
+          const slice = unsavedIds.slice(i, i + MAX_BUBBLE);
+          const partNo = Math.floor(i / MAX_BUBBLE) + 1;
+          const partTotal = Math.ceil(unsavedIds.length / MAX_BUBBLE);
+          batches.push({
+            id: `save_${partNo}`,
+            label: partTotal > 1 ? `${partNo}/${partTotal}차 저장` : `촬영 사진 ${slice.length}장 저장`,
+            detail: `${slice.length}장 (원본 그대로)`,
+            photoIds: slice,
+            done: false
+          });
+        }
+        lastSaveFailedInfo = null;
+        if (batches.length === 1) {
+          const res = await executeSaveBatch(batches[0]);
+          if (!res.ok && res.reason !== 'abort') {
+            savePlan = { reason: `미저장 촬영 사진 ${unsavedIds.length}장을 저장합니다.`, batches };
+            lastSaveFailedInfo = describeShareFailure(res);
+            renderSaveModal();
+            openModal('saveModal');
+          }
+          return;
+        }
+        savePlan = {
+          reason: `미저장 촬영 사진이 ${unsavedIds.length}장입니다. 30장씩 ${batches.length}번 나눠 저장합니다.`,
+          batches
+        };
+        renderSaveModal();
+        openModal('saveModal');
+      }
+
+      async function executeSaveBatch(batch) {
+        const baseTime = Date.now() - batch.photoIds.length * 1000;
+        const files = [];
+        for (let i = 0; i < batch.photoIds.length; i++) {
+          const pid = batch.photoIds[i];
+          const meta = photoMetaMap.get(pid);
+          const buf = photoBufferMap.get(pid);
+          if (!meta || !buf) continue;
+          const ext = extFromMime(meta.type, meta.name);
+          files.push(new File([buf], `현장촬영_${String(i + 1).padStart(3, '0')}.${ext}`, {
+            type: meta.type || 'image/jpeg',
+            lastModified: baseTime + i * 1000
+          }));
+        }
+        const res = await invokeShareFiles(files);
+        if (res.ok) {
+          for (const pid of batch.photoIds) {
+            const m = photoMetaMap.get(pid);
+            if (m) { m.savedToAlbum = true; await updatePhotoSavedFlagInDB(pid, true); }
+          }
+          batch.done = true;
+          lastSaveFailedInfo = null;
+          renderAll();
+          showToast(`${files.length}장 저장 완료 표시됨`);
+          return res;
+        }
+        if (res.reason === 'abort') {
+          showToast('저장을 취소했습니다.');
+        } else {
+          lastSaveFailedInfo = describeShareFailure(res);
+        }
+        return res;
+      }
+
+      function renderSaveModal() {
+        if (!savePlan) return;
+        const errBox = document.getElementById('saveErrorBox');
+        if (lastSaveFailedInfo) {
+          document.getElementById('saveErrorMsg').textContent = lastSaveFailedInfo.title;
+          document.getElementById('saveErrorDetail').textContent = lastSaveFailedInfo.detail;
+          errBox.classList.add('show');
+        } else {
+          errBox.classList.remove('show');
+        }
+
+        document.getElementById('saveBatchReason').textContent = savePlan.reason;
+        const list = document.getElementById('saveBatchList');
+        list.innerHTML = '';
+        const nextIdx = savePlan.batches.findIndex((b) => !b.done);
+
+        savePlan.batches.forEach((b, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `batch-item${b.done ? ' done' : ''}${idx === nextIdx ? ' current' : ''}`;
+          btn.innerHTML = `
+            <div class="batch-item-left">
+              <div class="batch-item-title">${b.label}</div>
+              <div class="batch-item-detail">${b.detail}</div>
+            </div>
+            <span class="batch-status-pill">${b.done ? '완료' : (idx === nextIdx ? '다음' : '대기')}</span>
+          `;
+          btn.addEventListener('click', async () => {
+            await executeSaveBatch(b);
+            renderSaveModal();
+          });
+          list.appendChild(btn);
+        });
+
+        const cta = document.getElementById('saveNextBatchBtn');
+        if (nextIdx === -1) {
+          cta.textContent = '모두 저장 완료! 닫기';
+          cta.onclick = () => closeModal('saveModal');
+        } else {
+          const nb = savePlan.batches[nextIdx];
+          cta.textContent = lastSaveFailedInfo ? `다시 시도 (${nb.photoIds.length}장)` : `${nb.label} (${nb.photoIds.length}장)`;
+          cta.onclick = async () => {
+            await executeSaveBatch(nb);
+            renderSaveModal();
+          };
+        }
+      }
+
+      // 하단 카카오톡 공유 버튼
+      async function handleShareButtonClick() {
+        const active = getActiveBundles();
+        if (!active.length) {
+          showToast('먼저 사진을 추가해 주세요.');
+          return;
+        }
+        if (isRestoring) {
+          showToast('사진을 복원하는 중입니다. 잠시 후 다시 눌러주세요.');
+          return;
+        }
+
+        let plan = buildSharePlanSync();
+        if (!plan) plan = await buildSharePlan();
+        if (!plan || !plan.batches.length) {
+          showToast('공유할 항목이 없습니다.');
+          return;
+        }
+
+        lastShareFailedInfo = null;
+        if (plan.batches.length === 1) {
+          const files = buildOrderedFiles(plan.batches[0].items, 0);
+          const res = await invokeShareFiles(files);
+          if (res.ok) {
+            showToast(`총 ${files.length}장 전송 완료!`);
+          } else if (res.reason === 'abort') {
+            showToast('공유를 취소했습니다.');
+          } else {
+            // 실패 이유를 화면에 명확히 보여주고 다시 시도 버튼 제공!
+            sharePlan = plan;
+            lastShareFailedInfo = describeShareFailure(res);
+            renderShareModal();
+            openModal('shareModal');
+          }
+          return;
+        }
+
+        sharePlan = plan;
+        renderShareModal();
+        openModal('shareModal');
+      }
+
+      async function executeShareBatch(batch, seqOffset) {
+        const files = buildOrderedFiles(batch.items, seqOffset);
+        const res = await invokeShareFiles(files);
+        if (res.ok) {
+          batch.done = true;
+          lastShareFailedInfo = null;
+          showToast(`${batch.label} 전송 완료!`);
+          return res;
+        }
+        if (res.reason === 'abort') {
+          showToast('공유를 취소했습니다.');
+        } else {
+          lastShareFailedInfo = describeShareFailure(res);
+        }
+        return res;
+      }
+
+      function renderShareModal() {
+        if (!sharePlan) return;
+        const errBox = document.getElementById('shareErrorBox');
+        if (lastShareFailedInfo) {
+          document.getElementById('shareErrorMsg').textContent = lastShareFailedInfo.title;
+          document.getElementById('shareErrorDetail').textContent = lastShareFailedInfo.detail;
+          errBox.classList.add('show');
+        } else {
+          errBox.classList.remove('show');
+        }
+
+        document.getElementById('shareBatchReason').textContent = sharePlan.reason;
+        const list = document.getElementById('shareBatchList');
+        list.innerHTML = '';
+
+        const nextIdx = sharePlan.batches.findIndex((b) => !b.done);
+        let runningOffset = 0;
+
+        sharePlan.batches.forEach((b, idx) => {
+          const offsetForBatch = runningOffset;
+          runningOffset += b.items.length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `batch-item${b.done ? ' done' : ''}${idx === nextIdx ? ' current' : ''}`;
+          btn.innerHTML = `
+            <div class="batch-item-left">
+              <div class="batch-item-title">${idx + 1}차 · ${b.label}</div>
+              <div class="batch-item-detail">${b.detail} (총 ${b.items.length}장)</div>
+            </div>
+            <span class="batch-status-pill">${b.done ? '완료' : (idx === nextIdx ? '다음' : '대기')}</span>
+          `;
+          btn.addEventListener('click', async () => {
+            await executeShareBatch(b, offsetForBatch);
+            renderShareModal();
+          });
+          list.appendChild(btn);
+        });
+
+        const cta = document.getElementById('shareNextBatchBtn');
+        if (nextIdx === -1) {
+          cta.textContent = '모든 묶음 전송 완료! 닫기';
+          cta.onclick = () => closeModal('shareModal');
+        } else {
+          const nb = sharePlan.batches[nextIdx];
+          let offset = 0;
+          for (let i = 0; i < nextIdx; i++) offset += sharePlan.batches[i].items.length;
+          cta.textContent = lastShareFailedInfo
+            ? `다시 시도 · ${nextIdx + 1}차 (${nb.items.length}장)`
+            : `${nextIdx + 1}차 보내기 (${nb.items.length}장)`;
+          cta.onclick = async () => {
+            await executeShareBatch(nb, offset);
+            renderShareModal();
+          };
+        }
+      }
+
+      // 카드 미리보기
+      function openCardPreview() {
+        const list = document.getElementById('previewList');
+        list.innerHTML = '';
+        const active = getActiveBundles();
+        const emptyCount = state.bundles.length - active.length;
+        const targetBundles = active.length ? active : state.bundles;
+        const totalPhotos = targetBundles.reduce((s, b) => s + b.photoIds.length, 0);
+
+        const notice = document.getElementById('previewNotice');
+        if (active.length && emptyCount > 0) {
+          notice.textContent = `사진이 없는 빈 묶음 ${emptyCount}개는 전송 시 자동으로 제외됩니다.`;
+        } else {
+          notice.textContent = '글자 메시지 없이 아래 카드와 원본 사진만 순서대로 전송됩니다.';
+        }
+
+        const addPreview = (title, tag, canvas) => {
+          const box = document.createElement('div');
+          box.className = 'preview-card-item';
+          const hdr = document.createElement('div');
+          hdr.className = 'preview-card-label';
+          hdr.innerHTML = `<span>${title}</span><span style="color:#64748b">${tag}</span>`;
+          const img = document.createElement('img');
+          img.src = canvas.toDataURL('image/jpeg', 0.88);
+          img.alt = title;
+          box.appendChild(hdr);
+          box.appendChild(img);
+          list.appendChild(box);
+        };
+
+        addPreview('1. 현장명 카드', '1200×800', renderSiteCardCanvas(state.siteName, state.showDate));
+        let step = 2;
+        targetBundles.forEach((b, i) => {
+          if (i > 0) addPreview(`${step++}. 화살표 카드`, '2400×680 (가로 확장)', renderArrowCardCanvas());
+          addPreview(`${step++}. ${i + 1}번 방위치 카드`, `사진 ${b.photoIds.length}장`, renderRoomCardCanvas(b, i, state.showDate));
+        });
+        if (state.showEndCard) {
+          addPreview(`${step++}. 마무리 카드`, '1800×520 (가로형)', renderEndCardCanvas(state.siteName, targetBundles.length, totalPhotos, state.showDate));
+        }
+        openModal('previewModal');
+      }
+
+      // 사진 크게 보기
+      function refreshLightboxControls(photoId) {
+        const meta = photoMetaMap.get(photoId);
+        const owner = state.bundles.find((b) => b.photoIds.includes(photoId));
+        if (!meta || !owner) return;
+        const idx = owner.photoIds.indexOf(photoId);
+        const sourceLabel = meta.source === 'camera'
+          ? (meta.savedToAlbum ? '촬영 · 저장됨' : '촬영 · 미저장')
+          : '앨범 사진';
+        const kb = Math.round((meta.size || 0) / 1024);
+        document.getElementById('lightboxTitle').textContent = `${owner.roomLabel || '방'} · ${idx + 1}/${owner.photoIds.length}`;
+        document.getElementById('lightboxMeta').textContent = `${sourceLabel} · ${kb >= 1024 ? (kb / 1024).toFixed(1) + 'MB' : kb + 'KB'}`;
+        document.getElementById('lightboxPrevBtn').disabled = idx === 0;
+        document.getElementById('lightboxNextBtn').disabled = idx === owner.photoIds.length - 1;
+      }
+
+      function openLightbox(photoId) {
+        if (!photoMetaMap.has(photoId)) return;
+        pendingLightboxPhotoId = photoId;
+        document.getElementById('lightboxImg').src = getFullPhotoUrl(photoId);
+        refreshLightboxControls(photoId);
+        openModal('lightboxModal');
+      }
+
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+      function bindBackdropClose(modalId) {
+        const el = document.getElementById(modalId);
+        el.addEventListener('click', (e) => { if (e.target === el) closeModal(modalId); });
+      }
+
+      // 전체 화면 렌더링
+      function renderAll() {
+        document.getElementById('siteNameInput').value = state.siteName;
+        document.getElementById('toggleDateBtn').setAttribute('aria-pressed', String(state.showDate));
+        document.getElementById('toggleEndCardBtn').setAttribute('aria-pressed', String(state.showEndCard));
+
+        const list = document.getElementById('bundleList');
+        list.innerHTML = '';
+
+        state.bundles.forEach((bundle, idx) => {
+          const card = document.createElement('article');
+          card.className = `bundle-card tint-${idx % 6}`;
+          card.dataset.bundleId = bundle.id;
+
+          if (idx > 0) {
+            const arrowBar = document.createElement('div');
+            arrowBar.className = 'arrow-indicator';
+            arrowBar.innerHTML = '<span class="arrow-glyph">↔</span><span>앞에 화살표 카드 자동 삽입</span>';
+            card.appendChild(arrowBar);
+          }
+
+          // 묶음 번호(64px) + 방위치 입력칸(64px, 타입별 파스텔 배경, 글자 20% 확대)
+          const locRow = document.createElement('div');
+          locRow.className = 'location-row';
+
+          const numBadge = document.createElement('div');
+          numBadge.className = 'bundle-num-badge';
+          numBadge.textContent = String(idx + 1);
+
+          const roomInput = document.createElement('input');
+          roomInput.type = 'text';
+          roomInput.className = `room-input${bundle.type ? ` type-${bundle.type}` : ''}`;
+          roomInput.value = bundle.roomLabel;
+          roomInput.placeholder = '평형·타입·방 선택';
+          roomInput.autocomplete = 'off';
+          roomInput.enterkeyhint = 'done';
+          roomInput.addEventListener('input', (e) => {
+            bundle.roomLabel = e.target.value;
+            schedulePersistState();
+            scheduleCardPrebuild();
+          });
+
+          locRow.appendChild(numBadge);
+          locRow.appendChild(roomInput);
+          card.appendChild(locRow);
+
+          // 사진 장수 + 묶음 순서 바꾸기(▲/▼) + 묶음 삭제(확인창 위쪽)
+          const metaRow = document.createElement('div');
+          metaRow.className = 'bundle-meta-row';
+
+          const countWrap = document.createElement('div');
+          countWrap.className = 'photo-count-wrap';
+
+          const countBadge = document.createElement('span');
+          countBadge.className = 'photo-count-badge';
+          countBadge.textContent = `사진 ${bundle.photoIds.length}장`;
+          countWrap.appendChild(countBadge);
+
+          const unsavedInBundle = bundle.photoIds.filter((pid) => {
+            const m = photoMetaMap.get(pid);
+            return m && m.source === 'camera' && !m.savedToAlbum;
+          }).length;
+          if (unsavedInBundle > 0) {
+            const u = document.createElement('span');
+            u.className = 'photo-sub-badge unsaved';
+            u.textContent = `미저장 ${unsavedInBundle}`;
+            countWrap.appendChild(u);
+          }
+
+          if (bundle.photoIds.some((pid) => (photoMetaMap.get(pid) || {}).restoredFromIdb)) {
+            const r = document.createElement('span');
+            r.className = 'photo-sub-badge restored';
+            r.textContent = '복원됨';
+            countWrap.appendChild(r);
+          }
+
+          metaRow.appendChild(countWrap);
+
+          const actWrap = document.createElement('div');
+          actWrap.className = 'bundle-actions';
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'bundle-act-btn';
+          upBtn.textContent = '▲';
+          upBtn.setAttribute('aria-label', '묶음 위로 이동');
+          upBtn.disabled = idx === 0;
+          upBtn.addEventListener('click', () => moveBundle(idx, -1));
+
+          const downBtn = document.createElement('button');
+          downBtn.type = 'button';
+          downBtn.className = 'bundle-act-btn';
+          downBtn.textContent = '▼';
+          downBtn.setAttribute('aria-label', '묶음 아래로 이동');
+          downBtn.disabled = idx === state.bundles.length - 1;
+          downBtn.addEventListener('click', () => moveBundle(idx, 1));
+
+          actWrap.appendChild(upBtn);
+          actWrap.appendChild(downBtn);
+
+          if (state.bundles.length > 1) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'bundle-act-btn del';
+            delBtn.textContent = '삭제';
+            delBtn.addEventListener('click', () => {
+              const desc = bundle.photoIds.length > 0
+                ? `"${bundle.roomLabel || `${idx + 1}번 방`}"의 사진 ${bundle.photoIds.length}장도 함께 삭제됩니다.`
+                : `"${bundle.roomLabel || `${idx + 1}번 방`}" 묶음을 삭제합니다.`;
+              openConfirmAbove(delBtn, '묶음을 삭제할까요?', desc, '삭제', () => deleteBundleConfirmed(bundle.id));
+            });
+            actWrap.appendChild(delBtn);
+          }
+
+          metaRow.appendChild(actWrap);
+          card.appendChild(metaRow);
+
+          // 버튼 선택 그룹
+          card.appendChild(createOptionSection('평형', AREA_OPTIONS, 'cols-5', bundle.area, '', (val) => {
+            bundle.area = bundle.area === val ? '' : val;
+            bundle.roomLabel = composeRoomLabel(bundle);
+            schedulePersistState(); scheduleCardPrebuild(); renderAll();
+          }));
+          card.appendChild(createOptionSection('타입', TYPE_OPTIONS, 'cols-4', bundle.type, 'type', (val) => {
+            bundle.type = bundle.type === val ? '' : val;
+            bundle.roomLabel = composeRoomLabel(bundle);
+            schedulePersistState(); scheduleCardPrebuild(); renderAll();
+          }));
+          card.appendChild(createOptionSection('방구분 1', ROOM1_OPTIONS, 'cols-3', bundle.room1, 'room', (val) => {
+            bundle.room1 = bundle.room1 === val ? '' : val;
+            bundle.roomLabel = composeRoomLabel(bundle);
+            schedulePersistState(); scheduleCardPrebuild(); renderAll();
+          }));
+          card.appendChild(createOptionSection('방구분 2 (선택)', ROOM2_OPTIONS, 'cols-3', bundle.room2, 'room', (val) => {
+            bundle.room2 = bundle.room2 === val ? '' : val;
+            bundle.roomLabel = composeRoomLabel(bundle);
+            schedulePersistState(); scheduleCardPrebuild(); renderAll();
+          }));
+
+          // 사진 촬영 / 앨범 선택 (label + 전체 덮는 투명 file input으로 iOS 직타 보장!)
+          const capRow = document.createElement('div');
+          capRow.className = 'capture-row';
+
+          const camLabel = document.createElement('label');
+          camLabel.className = 'capture-btn camera';
+          camLabel.innerHTML = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><span>사진 촬영</span>`;
+          const camInput = document.createElement('input');
+          camInput.type = 'file';
+          camInput.accept = 'image/*';
+          camInput.setAttribute('capture', 'environment');
+          camInput.className = 'file-overlay';
+          camInput.setAttribute('aria-label', '사진 촬영');
+          camInput.addEventListener('change', (e) => handleFilesAdded(bundle.id, e.target.files, 'camera', camInput));
+          camLabel.appendChild(camInput);
+
+          const albLabel = document.createElement('label');
+          albLabel.className = 'capture-btn album';
+          albLabel.innerHTML = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg><span>앨범 선택</span>`;
+          const albInput = document.createElement('input');
+          albInput.type = 'file';
+          albInput.accept = 'image/*';
+          albInput.multiple = true;
+          albInput.className = 'file-overlay';
+          albInput.setAttribute('aria-label', '앨범 선택');
+          albInput.addEventListener('change', (e) => handleFilesAdded(bundle.id, e.target.files, 'album', albInput));
+          albLabel.appendChild(albInput);
+
+          capRow.appendChild(camLabel);
+          capRow.appendChild(albLabel);
+          card.appendChild(capRow);
+
+          // 썸네일 그리드 (3열 + 순서 변경 ◀/▶ + 삭제 확인창)
+          if (bundle.photoIds.length > 0) {
+            const grid = document.createElement('div');
+            grid.className = 'thumb-grid';
+            bundle.photoIds.forEach((pid, pIdx) => {
+              const meta = photoMetaMap.get(pid);
+              if (!meta) return;
+
+              const cell = document.createElement('div');
+              cell.className = 'thumb-cell';
+
+              const item = document.createElement('div');
+              item.className = 'thumb-item';
+
+              const img = document.createElement('img');
+              img.src = getThumbUrl(pid);
+              img.alt = `${idx + 1}번 묶음 사진 ${pIdx + 1}`;
+              img.addEventListener('click', () => openLightbox(pid));
+              img.addEventListener('error', () => {
+                img.style.display = 'none';
+                if (!item.querySelector('.thumb-fallback')) {
+                  const fb = document.createElement('div');
+                  fb.className = 'thumb-fallback';
+                  fb.textContent = meta.name || `사진 ${pIdx + 1}`;
+                  fb.addEventListener('click', () => openLightbox(pid));
+                  item.appendChild(fb);
+                }
+              });
+              item.appendChild(img);
+
+              const orderTag = document.createElement('span');
+              orderTag.className = 'thumb-order';
+              orderTag.textContent = String(pIdx + 1);
+              item.appendChild(orderTag);
+
+              const stateTag = document.createElement('span');
+              if (meta.source === 'album') {
+                stateTag.className = 'thumb-tag album';
+                stateTag.textContent = '앨범';
+              } else if (meta.savedToAlbum) {
+                stateTag.className = 'thumb-tag saved';
+                stateTag.textContent = '저장됨';
+              } else {
+                stateTag.className = 'thumb-tag unsaved';
+                stateTag.textContent = '미저장';
+              }
+              item.appendChild(stateTag);
+
+              const delThumb = document.createElement('button');
+              delThumb.type = 'button';
+              delThumb.className = 'thumb-del';
+              delThumb.setAttribute('aria-label', '사진 삭제');
+              delThumb.textContent = '×';
+              delThumb.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openConfirmAbove(delThumb, '이 사진을 삭제할까요?', `${pIdx + 1}번 사진을 묶음에서 제거합니다.`, '삭제', () => deletePhotoConfirmed(bundle.id, pid));
+              });
+              item.appendChild(delThumb);
+
+              cell.appendChild(item);
+
+              const moveRow = document.createElement('div');
+              moveRow.className = 'thumb-move-row';
+
+              const prevBtn = document.createElement('button');
+              prevBtn.type = 'button';
+              prevBtn.className = 'thumb-move-btn';
+              prevBtn.textContent = '◀';
+              prevBtn.setAttribute('aria-label', '사진 앞으로 이동');
+              prevBtn.disabled = pIdx === 0;
+              prevBtn.addEventListener('click', () => movePhoto(bundle.id, pid, -1));
+
+              const nextBtn = document.createElement('button');
+              nextBtn.type = 'button';
+              nextBtn.className = 'thumb-move-btn';
+              nextBtn.textContent = '▶';
+              nextBtn.setAttribute('aria-label', '사진 뒤로 이동');
+              nextBtn.disabled = pIdx === bundle.photoIds.length - 1;
+              nextBtn.addEventListener('click', () => movePhoto(bundle.id, pid, 1));
+
+              moveRow.appendChild(prevBtn);
+              moveRow.appendChild(nextBtn);
+              cell.appendChild(moveRow);
+
+              grid.appendChild(cell);
+            });
+            card.appendChild(grid);
+          }
+
+          list.appendChild(card);
+        });
+
+        updateSummaryAndBottomBar();
+      }
+
+      function createOptionSection(label, options, gridClass, activeVal, variant, onSelect) {
+        const sec = document.createElement('div');
+        sec.className = 'chip-section';
+        const lbl = document.createElement('div');
+        lbl.className = 'chip-label';
+        lbl.textContent = label;
+        sec.appendChild(lbl);
+
+        const grid = document.createElement('div');
+        grid.className = `chip-grid ${gridClass}`;
+        options.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `opt-btn${variant === 'room' ? ' room-opt' : ''}${variant === 'type' ? ` type-btn-${opt}` : ''}${activeVal === opt ? ' active' : ''}`;
+          btn.textContent = opt;
+          btn.setAttribute('aria-pressed', String(activeVal === opt));
+          btn.addEventListener('click', () => onSelect(opt));
+          grid.appendChild(btn);
+        });
+        sec.appendChild(grid);
+        return sec;
+      }
+
+      function updateSummaryAndBottomBar() {
+        const active = getActiveBundles();
+        const totalPhotos = state.bundles.reduce((s, b) => s + b.photoIds.length, 0);
+        const totalShareItems = countPlannedShareItems();
+        const unsavedCount = countUnsavedCameraPhotos();
+        const restoredExists = hasAnyRestoredPhoto(active);
+
+        document.getElementById('summaryText').textContent = `방 ${state.bundles.length}개 · 사진 ${totalPhotos}장`;
+        const pills = document.getElementById('summaryPills');
+        pills.innerHTML = '';
+        if (restoredExists) {
+          const p = document.createElement('span');
+          p.className = 'mini-pill warn';
+          p.textContent = '복원 순서 보호';
+          pills.appendChild(p);
+        }
+        if (totalShareItems > MAX_BUBBLE && !restoredExists) {
+          const p = document.createElement('span');
+          p.className = 'mini-pill warn';
+          p.textContent = '30장 초과 분할';
+          pills.appendChild(p);
+        }
+        if (totalPhotos > 0 && unsavedCount === 0) {
+          const p = document.createElement('span');
+          p.className = 'mini-pill ok';
+          p.textContent = '저장 완료';
+          pills.appendChild(p);
+        }
+
+        const saveBtn = document.getElementById('savePhotosBtn');
+        const badge = document.getElementById('unsavedBadge');
+        badge.textContent = String(unsavedCount);
+        badge.classList.toggle('zero', unsavedCount === 0);
+        saveBtn.classList.toggle('empty', unsavedCount === 0);
+        document.getElementById('shareBtnCount').textContent = `${totalShareItems}장`;
+      }
+
+      // 앱 내 확대·축소 차단 (핀치 줌 + iOS gesture + 더블탭 줌 방지)
+      function preventAppZoom() {
+        ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
+          document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+        });
+        document.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches.length > 1) e.preventDefault();
+        }, { passive: false });
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (e) => {
+          const target = e.target;
+          if (target && (target.tagName === 'BUTTON' || target.tagName === 'INPUT' || target.tagName === 'LABEL' || target.closest('button,label'))) {
+            return;
+          }
+          const now = Date.now();
+          if (now - lastTouchEnd <= 300) e.preventDefault();
+          lastTouchEnd = now;
+        }, { passive: false });
+      }
+
+      function bindEvents() {
+        document.getElementById('siteNameInput').addEventListener('input', (e) => {
+          state.siteName = e.target.value;
+          schedulePersistState();
+          scheduleCardPrebuild();
+        });
+
+        document.getElementById('toggleDateBtn').addEventListener('click', () => {
+          state.showDate = !state.showDate;
+          schedulePersistState(); scheduleCardPrebuild(); renderAll();
+          showToast(state.showDate ? `날짜 표시 켜짐 (${getTodayString()})` : '날짜 표시 꺼짐');
+        });
+
+        document.getElementById('toggleEndCardBtn').addEventListener('click', () => {
+          state.showEndCard = !state.showEndCard;
+          schedulePersistState(); scheduleCardPrebuild(); renderAll();
+          showToast(state.showEndCard ? '마무리 카드 포함' : '마무리 카드 제외');
+        });
+
+        document.getElementById('addBundleBtn').addEventListener('click', () => {
+          const prev = state.bundles[state.bundles.length - 1] || null;
+          const next = createEmptyBundle(prev);
+          state.bundles.push(next);
+          schedulePersistState(); scheduleCardPrebuild(); renderAll();
+          const el = document.querySelector(`[data-bundle-id="${next.id}"]`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const inh = `${next.area}${next.type}`;
+          showToast(inh ? `${state.bundles.length}번 묶음 추가 (${inh} 승계)` : `${state.bundles.length}번 묶음 추가`);
+        });
+
+        const resetBtn = document.getElementById('resetBtn');
+        resetBtn.addEventListener('click', () => {
+          openConfirmAbove(resetBtn, '전체 초기화할까요?', '현장명, 모든 묶음, 사진이 모두 지워집니다.', '초기화', resetAll);
+        });
+
+        // 확인창 바깥 터치 시 취소
+        document.getElementById('confirmBackdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'confirmBackdrop') closeConfirm();
+        });
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmOkBtn').addEventListener('click', async () => {
+          const cb = pendingConfirmCallback;
+          closeConfirm();
+          if (cb) await cb();
+        });
+
+        document.getElementById('savePhotosBtn').addEventListener('click', handleSaveButtonClick);
+        document.getElementById('saveModalCloseBtn').addEventListener('click', () => closeModal('saveModal'));
+
+        document.getElementById('shareKakaoBtn').addEventListener('click', handleShareButtonClick);
+        document.getElementById('shareModalCloseBtn').addEventListener('click', () => closeModal('shareModal'));
+
+        document.getElementById('previewCardsBtn').addEventListener('click', openCardPreview);
+        document.getElementById('previewCloseBtn').addEventListener('click', () => closeModal('previewModal'));
+
+        document.getElementById('lightboxPrevBtn').addEventListener('click', () => {
+          if (!pendingLightboxPhotoId) return;
+          const owner = state.bundles.find((b) => b.photoIds.includes(pendingLightboxPhotoId));
+          if (owner) movePhoto(owner.id, pendingLightboxPhotoId, -1);
+        });
+        document.getElementById('lightboxNextBtn').addEventListener('click', () => {
+          if (!pendingLightboxPhotoId) return;
+          const owner = state.bundles.find((b) => b.photoIds.includes(pendingLightboxPhotoId));
+          if (owner) movePhoto(owner.id, pendingLightboxPhotoId, 1);
+        });
+        document.getElementById('lightboxCloseBtn').addEventListener('click', () => closeModal('lightboxModal'));
+        const lbDelBtn = document.getElementById('lightboxDeleteBtn');
+        lbDelBtn.addEventListener('click', () => {
+          if (!pendingLightboxPhotoId) return;
+          const pid = pendingLightboxPhotoId;
+          const owner = state.bundles.find((b) => b.photoIds.includes(pid));
+          if (!owner) return;
+          openConfirmAbove(lbDelBtn, '이 사진을 삭제할까요?', '선택한 사진을 묶음에서 제거합니다.', '삭제', async () => {
+            pendingLightboxPhotoId = null;
+            closeModal('lightboxModal');
+            await deletePhotoConfirmed(owner.id, pid);
+          });
+        });
+
+        ['shareModal', 'saveModal', 'previewModal', 'lightboxModal'].forEach(bindBackdropClose);
+      }
+
+      function registerSW() {
+        if ('serviceWorker' in navigator && location.protocol === 'https:') {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      }
+
+      async function init() {
+        preventAppZoom();
+        bindEvents();
+        await restoreFromIDB();
+        renderAll();
+        scheduleCardPrebuild();
+        registerSW();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
