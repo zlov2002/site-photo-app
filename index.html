@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>현장 사진 묶음</title>
+  <title>완료(사진) 보고</title>
   <meta name="description" content="건설 현장 시공 사진을 제목 카드와 함께 카카오톡으로 순서대로 보내는 웹앱" />
   <meta name="theme-color" content="#111827" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="현장사진묶음" />
+  <meta name="apple-mobile-web-app-title" content="완료(사진) 보고" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" id="appleTouchIcon" href="icon-192.png" />
   <style>
@@ -1042,6 +1042,279 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    .endcard-text-wrap {
+      margin-top: 12px;
+    }
+    .endcard-text-wrap.hidden {
+      display: none;
+    }
+    .endcard-input {
+      width: 100%;
+      height: 52px;
+      padding: 0 14px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      outline: none;
+    }
+    .endcard-input:focus {
+      border-color: #111827;
+      background: #ffffff;
+    }
+
+    /* 영구 보관되는 기본 카메라 file input (DOM 재생성으로 유실 방지) */
+    .persistent-file-input {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0.01;
+    }
+
+    /* 연속 촬영 풀스크린 카메라 모달 */
+    .camera-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: #000000;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      touch-action: manipulation;
+    }
+    .camera-modal.open {
+      display: flex;
+    }
+    .camera-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .camera-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .camera-flash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.08s ease;
+    }
+    .camera-flash.active {
+      opacity: 0.82;
+    }
+    .camera-topbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 2;
+      padding: calc(12px + var(--safe-top)) 14px 12px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .camera-room-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.85);
+      color: var(--yellow);
+      border: 2px solid var(--yellow);
+      font-size: 16px;
+      font-weight: 900;
+      max-width: 62%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .camera-count-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.92);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .camera-status-msg {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      text-align: center;
+      color: #f8fafc;
+      font-size: 16px;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.82);
+      padding: 16px;
+      border-radius: 16px;
+      display: none;
+    }
+    .camera-status-msg.show {
+      display: block;
+    }
+    .camera-bottombar {
+      background: #0f172a;
+      border-top: 2px solid #334155;
+      padding: 16px 16px calc(18px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+    .camera-left-slot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .camera-last-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      border: 2px solid #facc15;
+      background: #1e293b;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: none;
+    }
+    .camera-last-thumb.show {
+      display: block;
+    }
+    .camera-native-btn {
+      min-height: 48px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 2px solid #64748b;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .shutter-btn {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: 5px solid #ffffff;
+      background: var(--yellow);
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.35);
+      transition: transform 0.08s ease;
+    }
+    .shutter-btn:active {
+      transform: scale(0.9);
+      background: #fef08a;
+    }
+    .shutter-inner {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 3px solid #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 900;
+      color: #111827;
+    }
+    .camera-done-btn {
+      justify-self: end;
+      min-height: 54px;
+      padding: 0 18px;
+      border-radius: 14px;
+      border: none;
+      background: var(--kakao);
+      color: #111827;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .camera-done-btn:active { transform: scale(0.96); }
+
+    /* 기본 카메라 촬영 후 연속 찍기 빠른 바 */
+    .continue-cam-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(90px + var(--safe-bottom));
+      z-index: 90;
+      max-width: 496px;
+      margin: 0 auto;
+      background: #111827;
+      border: 3px solid var(--yellow);
+      border-radius: 18px;
+      padding: 10px 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    }
+    .continue-cam-bar.show {
+      display: flex;
+    }
+    .continue-cam-text {
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 800;
+      min-width: 0;
+    }
+    .continue-cam-text strong {
+      color: var(--yellow);
+    }
+    .continue-cam-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .continue-cam-next {
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--yellow);
+      color: #111827;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .continue-cam-close {
+      min-height: 46px;
+      width: 40px;
+      border-radius: 12px;
+      border: 1.5px solid #475569;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
     @media (max-width: 375px) {
       .container { padding: 12px 10px 24px; }
       .bundle-card { padding: 14px 11px; }
@@ -1049,6 +1322,10 @@
       .opt-btn.room-opt { font-size: 14px; }
       .room-input { font-size: 24px; }
       .bundle-num-badge { width: 58px; min-width: 58px; font-size: 25px; }
+      .camera-bottombar { padding: 14px 10px calc(16px + var(--safe-bottom)); gap: 8px; }
+      .shutter-btn { width: 76px; height: 76px; }
+      .shutter-inner { width: 54px; height: 54px; font-size: 14px; }
+      .camera-done-btn { padding: 0 12px; font-size: 15px; }
     }
   </style>
 </head>
@@ -1063,7 +1340,7 @@
             <path d="M21 15l-4.5-4.5L7 19"></path>
           </svg>
         </div>
-        <h1>현장 사진 묶음</h1>
+        <h1>완료(사진) 보고</h1>
       </div>
       <button type="button" id="previewCardsBtn" class="header-preview-btn">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1100,6 +1377,19 @@
           <span>마무리 카드</span>
           <span class="switch-pill" aria-hidden="true"></span>
         </button>
+      </div>
+
+      <div id="endCardTextWrap" class="endcard-text-wrap">
+        <label class="field-label" for="endCardTextInput" style="font-size:13px; margin-bottom:6px;">마무리 카드 문구</label>
+        <input
+          id="endCardTextInput"
+          class="endcard-input"
+          type="text"
+          value="완료입니다"
+          placeholder="완료입니다"
+          autocomplete="off"
+          enterkeyhint="done"
+        />
       </div>
 
       <div class="summary-strip">
@@ -1215,6 +1505,41 @@
     </div>
   </div>
 
+  <!-- 연속 촬영 풀스크린 카메라 -->
+  <div id="cameraModal" class="camera-modal" role="dialog" aria-modal="true" aria-label="연속 사진 촬영">
+    <div class="camera-stage">
+      <video id="cameraVideo" class="camera-video" playsinline autoplay muted></video>
+      <div id="cameraFlash" class="camera-flash"></div>
+      <div class="camera-topbar">
+        <span id="cameraRoomPill" class="camera-room-pill">방</span>
+        <span id="cameraCountPill" class="camera-count-pill">이 방 0장</span>
+      </div>
+      <div id="cameraStatusMsg" class="camera-status-msg">카메라 준비 중...</div>
+    </div>
+    <div class="camera-bottombar">
+      <div class="camera-left-slot">
+        <img id="cameraLastThumb" class="camera-last-thumb" alt="방금 찍은 사진" />
+        <button type="button" id="cameraUseNativeBtn" class="camera-native-btn">기본 카메라</button>
+      </div>
+      <button type="button" id="cameraShutterBtn" class="shutter-btn" aria-label="사진 촬영">
+        <span class="shutter-inner">촬영</span>
+      </button>
+      <button type="button" id="cameraDoneBtn" class="camera-done-btn">완료</button>
+    </div>
+  </div>
+
+  <!-- 기본 카메라 촬영 후 연속 찍기 빠른 버튼 -->
+  <div id="continueCamBar" class="continue-cam-bar" role="region" aria-label="연속 촬영 안내">
+    <div class="continue-cam-text" id="continueCamText">사진 추가됨</div>
+    <div class="continue-cam-actions">
+      <button type="button" id="continueCamNextBtn" class="continue-cam-next">다음 장 촬영</button>
+      <button type="button" id="continueCamCloseBtn" class="continue-cam-close" aria-label="닫기">×</button>
+    </div>
+  </div>
+
+  <!-- DOM 재생성에 영향받지 않는 영구 기본 카메라 입력 -->
+  <input id="nativeCamInput" class="persistent-file-input" type="file" accept="image/*" capture="environment" aria-label="기본 카메라 촬영" />
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1242,10 +1567,13 @@
 
       const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif';
 
+      const DEFAULT_END_CARD_TEXT = '완료입니다';
+
       const state = {
         siteName: '',
         showDate: false,
         showEndCard: true,
+        endCardText: DEFAULT_END_CARD_TEXT,
         bundles: []
       };
 
@@ -1266,6 +1594,11 @@
       let isRestoring = false;
       let lastShareFailedInfo = null;
       let lastSaveFailedInfo = null;
+      let liveCameraStream = null;
+      let liveCameraBundleId = null;
+      let liveCameraSessionCount = 0;
+      let liveCameraBusy = false;
+      let nativeCamBundleId = null;
 
       const uid = (p) => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 
@@ -1437,6 +1770,7 @@
           siteName: state.siteName,
           showDate: state.showDate,
           showEndCard: state.showEndCard,
+          endCardText: state.endCardText,
           bundles: state.bundles.map((b) => ({
             id: b.id, area: b.area, type: b.type, room1: b.room1, room2: b.room2,
             roomLabel: b.roomLabel, photoIds: b.photoIds.slice()
@@ -1549,6 +1883,9 @@
             state.siteName = savedState.siteName || '';
             state.showDate = !!savedState.showDate;
             state.showEndCard = savedState.showEndCard !== undefined ? !!savedState.showEndCard : true;
+            state.endCardText = typeof savedState.endCardText === 'string' && savedState.endCardText.trim() !== ''
+              ? savedState.endCardText
+              : DEFAULT_END_CARD_TEXT;
             state.bundles = savedState.bundles.map((b) => ({
               id: b.id || uid('bundle'),
               area: b.area || '',
@@ -1796,9 +2133,9 @@
         return c;
       }
 
-      // 화살표 카드: 검은 배경, 굵은 노란색 양방향 화살표(↔) 정중앙, 좌우 50% 확장 (2400×680)
+      // 화살표 카드: 카톡 보낸 창에서 바로 보이도록 작은 4:3 (640×480), 검은 배경 + 굵은 노란색 ↔ 정중앙
       function renderArrowCardCanvas() {
-        const W = 2400, H = 680;
+        const W = 640, H = 480;
         const c = document.createElement('canvas');
         c.width = W; c.height = H;
         const ctx = c.getContext('2d');
@@ -1807,11 +2144,11 @@
         ctx.fillRect(0, 0, W, H);
 
         const cy = H / 2;
-        const leftX = 72;
-        const rightX = W - 72;
-        const headLen = 290;
-        const headHalfH = 225;
-        const shaftHalfH = 92;
+        const leftX = 48;
+        const rightX = W - 48;
+        const headLen = 148;
+        const headHalfH = 152;
+        const shaftHalfH = 62;
 
         ctx.fillStyle = '#ffe100';
         ctx.beginPath();
@@ -1830,8 +2167,8 @@
         return c;
       }
 
-      // 마무리 카드: 가로로 긴 카드 (1800×520)
-      function renderEndCardCanvas(siteName, roomCount, totalPhotos, showDate) {
+      // 마무리 카드: 가로로 긴 카드 (1800×520), 사용자 수정 문구 사용 (기본: 완료입니다)
+      function renderEndCardCanvas(siteName, roomCount, totalPhotos, showDate, customText) {
         const W = 1800, H = 520;
         const c = document.createElement('canvas');
         c.width = W; c.height = H;
@@ -1849,8 +2186,15 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#facc15';
-        ctx.font = `900 112px ${FONT_FAMILY}`;
-        ctx.fillText('촬영 완료 · 이상입니다', W / 2, H / 2 - 44);
+
+        const headline = (customText || '').trim() || DEFAULT_END_CARD_TEXT;
+        let headSize = 136;
+        while (headSize >= 56) {
+          ctx.font = `900 ${headSize}px ${FONT_FAMILY}`;
+          if (ctx.measureText(headline).width <= W - 180) break;
+          headSize -= 8;
+        }
+        ctx.fillText(headline, W / 2, H / 2 - 44);
 
         const sitePart = (siteName || '').trim() ? `${siteName.trim()}  |  ` : '';
         const summaryLine = `${sitePart}방 ${roomCount}개 · 사진 ${totalPhotos}장${showDate ? `  |  ${getTodayString()}` : ''}`;
@@ -1889,8 +2233,9 @@
         const totalPhotos = active.reduce((s, b) => s + b.photoIds.length, 0);
         const dateKey = state.showDate ? getTodayString() : 'nodate';
 
+        const endText = (state.endCardText || '').trim() || DEFAULT_END_CARD_TEXT;
         await getOrRenderCard(`site|${state.siteName}|${dateKey}`, () => renderSiteCardCanvas(state.siteName, state.showDate), '현장명.jpg');
-        await getOrRenderCard('arrow|v2', () => renderArrowCardCanvas(), '화살표.jpg');
+        await getOrRenderCard('arrow|v3', () => renderArrowCardCanvas(), '화살표.jpg');
         for (let i = 0; i < active.length; i++) {
           const b = active[i];
           await getOrRenderCard(
@@ -1901,8 +2246,8 @@
         }
         if (state.showEndCard) {
           await getOrRenderCard(
-            `end|${state.siteName}|${active.length}|${totalPhotos}|${dateKey}`,
-            () => renderEndCardCanvas(state.siteName, active.length, totalPhotos, state.showDate),
+            `end|${state.siteName}|${endText}|${active.length}|${totalPhotos}|${dateKey}`,
+            () => renderEndCardCanvas(state.siteName, active.length, totalPhotos, state.showDate, endText),
             '마무리.jpg'
           );
         }
@@ -2081,9 +2426,10 @@
         const dateKey = state.showDate ? getTodayString() : 'nodate';
         const totalPhotos = active.reduce((s, b) => s + b.photoIds.length, 0);
 
+        const endText = (state.endCardText || '').trim() || DEFAULT_END_CARD_TEXT;
         const siteKey = `site|${state.siteName}|${dateKey}`;
-        const arrowKey = 'arrow|v2';
-        const endKey = `end|${state.siteName}|${active.length}|${totalPhotos}|${dateKey}`;
+        const arrowKey = 'arrow|v3';
+        const endKey = `end|${state.siteName}|${endText}|${active.length}|${totalPhotos}|${dateKey}`;
         if (!cardCacheMap.has(siteKey) || !cardCacheMap.has(arrowKey)) return null;
         if (state.showEndCard && !cardCacheMap.has(endKey)) return null;
 
@@ -2112,10 +2458,11 @@
         const dateKey = state.showDate ? getTodayString() : 'nodate';
         const totalPhotos = active.reduce((s, b) => s + b.photoIds.length, 0);
 
+        const endText = (state.endCardText || '').trim() || DEFAULT_END_CARD_TEXT;
         const siteCard = await getOrRenderCard(`site|${state.siteName}|${dateKey}`, () => renderSiteCardCanvas(state.siteName, state.showDate), '현장명.jpg');
-        const arrowCard = await getOrRenderCard('arrow|v2', () => renderArrowCardCanvas(), '화살표.jpg');
+        const arrowCard = await getOrRenderCard('arrow|v3', () => renderArrowCardCanvas(), '화살표.jpg');
         const endCard = state.showEndCard
-          ? await getOrRenderCard(`end|${state.siteName}|${active.length}|${totalPhotos}|${dateKey}`, () => renderEndCardCanvas(state.siteName, active.length, totalPhotos, state.showDate), '마무리.jpg')
+          ? await getOrRenderCard(`end|${state.siteName}|${endText}|${active.length}|${totalPhotos}|${dateKey}`, () => renderEndCardCanvas(state.siteName, active.length, totalPhotos, state.showDate, endText), '마무리.jpg')
           : null;
 
         const roomBlocks = [];
@@ -2250,6 +2597,179 @@
         document.getElementById('confirmBackdrop').classList.remove('open');
       }
 
+      // 연속 촬영 풀스크린 카메라 & 기본 카메라 연속 찍기 도우미
+      function stopLiveCameraStream() {
+        if (liveCameraStream) {
+          try { liveCameraStream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+          liveCameraStream = null;
+        }
+        const video = document.getElementById('cameraVideo');
+        if (video) video.srcObject = null;
+      }
+
+      function updateLiveCameraHeader() {
+        const b = state.bundles.find((x) => x.id === liveCameraBundleId);
+        const roomName = b ? ((b.roomLabel || '').trim() || `${state.bundles.indexOf(b) + 1}번 방`) : '방';
+        document.getElementById('cameraRoomPill').textContent = roomName;
+        const count = b ? b.photoIds.length : 0;
+        document.getElementById('cameraCountPill').textContent = `이 방 ${count}장`;
+        document.getElementById('cameraDoneBtn').textContent = liveCameraSessionCount > 0 ? `완료 (${liveCameraSessionCount})` : '닫기';
+      }
+
+      async function openLiveCamera(bundleId) {
+        const b = state.bundles.find((x) => x.id === bundleId);
+        if (!b) return;
+        hideContinueCamBar();
+        liveCameraBundleId = bundleId;
+        liveCameraSessionCount = 0;
+
+        // getUserMedia 미지원 환경이면 곧바로 영구 기본 카메라 input 실행
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+          triggerNativeCamera(bundleId);
+          return;
+        }
+
+        const modal = document.getElementById('cameraModal');
+        const statusEl = document.getElementById('cameraStatusMsg');
+        const lastThumb = document.getElementById('cameraLastThumb');
+        lastThumb.classList.remove('show');
+        lastThumb.src = '';
+        statusEl.textContent = '카메라 여는 중...';
+        statusEl.classList.add('show');
+        updateLiveCameraHeader();
+        modal.classList.add('open');
+
+        try {
+          stopLiveCameraStream();
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 }
+            },
+            audio: false
+          });
+          // 모달을 이미 닫았다면 즉시 스트림 정리
+          if (!modal.classList.contains('open')) {
+            stream.getTracks().forEach((t) => t.stop());
+            return;
+          }
+          liveCameraStream = stream;
+          const video = document.getElementById('cameraVideo');
+          video.srcObject = stream;
+          await video.play().catch(() => {});
+          statusEl.classList.remove('show');
+        } catch (err) {
+          console.warn('라이브 카메라 실패, 기본 카메라로 전환:', err);
+          statusEl.textContent = '카메라 권한이 없거나 열 수 없습니다. [기본 카메라] 버튼을 눌러 주세요.';
+          statusEl.classList.add('show');
+          // 권한 거부/미지원 시 1초 안내 후 기본 카메라 버튼 사용 가능하게 유지
+        }
+      }
+
+      function closeLiveCamera() {
+        const modal = document.getElementById('cameraModal');
+        const addedCount = liveCameraSessionCount;
+        modal.classList.remove('open');
+        stopLiveCameraStream();
+        liveCameraBundleId = null;
+        liveCameraSessionCount = 0;
+        if (addedCount > 0) {
+          renderAll();
+          showToast(`연속 촬영 ${addedCount}장 추가됨`);
+        }
+      }
+
+      async function captureLiveFrame() {
+        if (liveCameraBusy || !liveCameraBundleId) return;
+        const video = document.getElementById('cameraVideo');
+        if (!liveCameraStream || !video || !video.videoWidth || !video.videoHeight) {
+          showToast('카메라 준비 중입니다. 잠시 후 다시 눌러주세요.');
+          return;
+        }
+        const bundle = state.bundles.find((x) => x.id === liveCameraBundleId);
+        if (!bundle) return;
+
+        liveCameraBusy = true;
+        // 셔터 플래시 효과
+        const flash = document.getElementById('cameraFlash');
+        flash.classList.add('active');
+        setTimeout(() => flash.classList.remove('active'), 110);
+
+        try {
+          const c = document.createElement('canvas');
+          c.width = video.videoWidth;
+          c.height = video.videoHeight;
+          c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+          const blob = await canvasToBlob(c, 'image/jpeg', 0.92);
+          if (!blob || blob.size === 0) throw new Error('캡처 실패');
+          const arrayBuffer = await blob.arrayBuffer();
+
+          const photoId = uid('photo');
+          const mime = 'image/jpeg';
+          const order = bundle.photoIds.length;
+          const meta = {
+            id: photoId,
+            bundleId: bundle.id,
+            order,
+            name: `cam_${Date.now()}_${order + 1}.jpg`,
+            type: mime,
+            size: arrayBuffer.byteLength,
+            source: 'camera',
+            savedToAlbum: false,
+            createdAt: Date.now(),
+            restoredFromIdb: false
+          };
+
+          photoMetaMap.set(photoId, meta);
+          photoBufferMap.set(photoId, arrayBuffer);
+          const url = URL.createObjectURL(new Blob([arrayBuffer], { type: mime }));
+          thumbUrlMap.set(photoId, url);
+          bundle.photoIds.push(photoId);
+          liveCameraSessionCount++;
+
+          // 방금 찍은 사진 미리보기 + 카운트 즉시 업데이트 (카메라는 그대로 열려 있음!)
+          const lastThumb = document.getElementById('cameraLastThumb');
+          lastThumb.src = url;
+          lastThumb.classList.add('show');
+          updateLiveCameraHeader();
+          updateSummaryAndBottomBar();
+
+          // 저장은 비동기로 백그라운드 처리해 다음 셔터가 막히지 않게 함
+          persistStateNow().catch(() => {});
+          createThumbnailBuffer(arrayBuffer, mime).then((tb) => {
+            persistPhotoRecord(meta, arrayBuffer, tb).catch(() => {});
+          });
+          scheduleCardPrebuild();
+        } catch (err) {
+          console.warn('연속 촬영 캡처 오류:', err);
+          showToast('촬영에 실패했습니다. 다시 눌러주세요.');
+        } finally {
+          liveCameraBusy = false;
+        }
+      }
+
+      function triggerNativeCamera(bundleId) {
+        nativeCamBundleId = bundleId;
+        const inp = document.getElementById('nativeCamInput');
+        if (!inp) return;
+        inp.value = '';
+        inp.click();
+      }
+
+      function showContinueCamBar(bundleId) {
+        const b = state.bundles.find((x) => x.id === bundleId);
+        if (!b) return;
+        nativeCamBundleId = bundleId;
+        const roomName = (b.roomLabel || '').trim() || `${state.bundles.indexOf(b) + 1}번 방`;
+        document.getElementById('continueCamText').innerHTML = `<strong>${roomName}</strong> · 사진 ${b.photoIds.length}장`;
+        document.getElementById('continueCamBar').classList.add('show');
+      }
+
+      function hideContinueCamBar() {
+        document.getElementById('continueCamBar').classList.remove('show');
+      }
+
       // 사진 추가 (가장 중요: 즉시 썸네일 반영 + 실패 시 화면 표시!)
       async function handleFilesAdded(bundleId, fileList, source, inputEl) {
         const files = Array.from(fileList || []);
@@ -2317,6 +2837,7 @@
           if (added > 0 && failed === 0) {
             setBanner('', 'ready');
             showToast(source === 'camera' ? `촬영 사진 ${added}장 추가됨` : `앨범 사진 ${added}장 추가됨`);
+            if (source === 'camera') showContinueCamBar(bundleId);
           } else if (added > 0 && failed > 0) {
             setBanner(`사진 ${added}장 추가됨 (${failed}장 읽기 실패)`, 'error', 4500);
           } else {
@@ -2401,7 +2922,9 @@
         state.siteName = '';
         state.showDate = false;
         state.showEndCard = true;
+        state.endCardText = DEFAULT_END_CARD_TEXT;
         state.bundles = [createEmptyBundle()];
+        hideContinueCamBar();
         if (db) {
           await idbClear(STORE_PHOTOS).catch(() => {});
           await idbClear(STORE_META).catch(() => {});
@@ -2681,11 +3204,12 @@
         addPreview('1. 현장명 카드', '1200×800', renderSiteCardCanvas(state.siteName, state.showDate));
         let step = 2;
         targetBundles.forEach((b, i) => {
-          if (i > 0) addPreview(`${step++}. 화살표 카드`, '2400×680 (가로 확장)', renderArrowCardCanvas());
+          if (i > 0) addPreview(`${step++}. 화살표 카드`, '640×480 (방 분리용)', renderArrowCardCanvas());
           addPreview(`${step++}. ${i + 1}번 방위치 카드`, `사진 ${b.photoIds.length}장`, renderRoomCardCanvas(b, i, state.showDate));
         });
         if (state.showEndCard) {
-          addPreview(`${step++}. 마무리 카드`, '1800×520 (가로형)', renderEndCardCanvas(state.siteName, targetBundles.length, totalPhotos, state.showDate));
+          const endText = (state.endCardText || '').trim() || DEFAULT_END_CARD_TEXT;
+          addPreview(`${step++}. 마무리 카드`, '1800×520 (가로형)', renderEndCardCanvas(state.siteName, targetBundles.length, totalPhotos, state.showDate, endText));
         }
         openModal('previewModal');
       }
@@ -2727,6 +3251,9 @@
         document.getElementById('siteNameInput').value = state.siteName;
         document.getElementById('toggleDateBtn').setAttribute('aria-pressed', String(state.showDate));
         document.getElementById('toggleEndCardBtn').setAttribute('aria-pressed', String(state.showEndCard));
+        const endInput = document.getElementById('endCardTextInput');
+        if (document.activeElement !== endInput) endInput.value = state.endCardText;
+        document.getElementById('endCardTextWrap').classList.toggle('hidden', !state.showEndCard);
 
         const list = document.getElementById('bundleList');
         list.innerHTML = '';
@@ -2865,17 +3392,12 @@
           const capRow = document.createElement('div');
           capRow.className = 'capture-row';
 
-          const camLabel = document.createElement('label');
+          const camLabel = document.createElement('button');
+          camLabel.type = 'button';
           camLabel.className = 'capture-btn camera';
-          camLabel.innerHTML = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><span>사진 촬영</span>`;
-          const camInput = document.createElement('input');
-          camInput.type = 'file';
-          camInput.accept = 'image/*';
-          camInput.setAttribute('capture', 'environment');
-          camInput.className = 'file-overlay';
-          camInput.setAttribute('aria-label', '사진 촬영');
-          camInput.addEventListener('change', (e) => handleFilesAdded(bundle.id, e.target.files, 'camera', camInput));
-          camLabel.appendChild(camInput);
+          camLabel.style.border = 'none';
+          camLabel.innerHTML = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><span>연속 촬영</span>`;
+          camLabel.addEventListener('click', () => openLiveCamera(bundle.id));
 
           const albLabel = document.createElement('label');
           albLabel.className = 'capture-btn album';
@@ -3085,6 +3607,36 @@
           state.showEndCard = !state.showEndCard;
           schedulePersistState(); scheduleCardPrebuild(); renderAll();
           showToast(state.showEndCard ? '마무리 카드 포함' : '마무리 카드 제외');
+        });
+
+        document.getElementById('endCardTextInput').addEventListener('input', (e) => {
+          state.endCardText = e.target.value;
+          schedulePersistState();
+          scheduleCardPrebuild();
+        });
+
+        // 영구 기본 카메라 입력 이벤트
+        const nativeCamInput = document.getElementById('nativeCamInput');
+        nativeCamInput.addEventListener('change', (e) => {
+          const targetId = nativeCamBundleId || (state.bundles[0] && state.bundles[0].id);
+          if (targetId) handleFilesAdded(targetId, e.target.files, 'camera', nativeCamInput);
+        });
+
+        // 연속 촬영 카메라 모달 버튼
+        document.getElementById('cameraShutterBtn').addEventListener('click', captureLiveFrame);
+        document.getElementById('cameraDoneBtn').addEventListener('click', closeLiveCamera);
+        document.getElementById('cameraUseNativeBtn').addEventListener('click', () => {
+          const targetId = liveCameraBundleId;
+          closeLiveCamera();
+          if (targetId) triggerNativeCamera(targetId);
+        });
+        document.getElementById('continueCamNextBtn').addEventListener('click', () => {
+          if (nativeCamBundleId) triggerNativeCamera(nativeCamBundleId);
+        });
+        document.getElementById('continueCamCloseBtn').addEventListener('click', hideContinueCamBar);
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden && liveCameraStream) closeLiveCamera();
         });
 
         document.getElementById('addBundleBtn').addEventListener('click', () => {
