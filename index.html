@@ -1317,6 +1317,177 @@
       cursor: pointer;
     }
 
+
+    .share-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      filter: grayscale(0.2);
+    }
+    .share-status-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .share-status-chip.preparing { background: #fef3c7; color: #92400e; }
+    .share-status-chip.ready { background: #dbeafe; color: #1e3a8a; }
+    .share-status-chip.ok { background: #dcfce7; color: #166534; }
+    .share-status-chip.warn { background: #ffedd5; color: #9a3412; }
+    .share-status-chip.error { background: #fee2e2; color: #991b1b; }
+    .share-status-chip.neutral { background: #e2e8f0; color: #334155; }
+
+    .reshare-warn {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: #fff7ed;
+      border: 2px solid #fb923c;
+      color: #9a3412;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .reshare-room-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .reshare-room-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .reshare-room-row.selected {
+      border-color: #111827;
+      background: #fefce8;
+    }
+    .reshare-room-row.verified {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+    .reshare-room-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .reshare-check {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid #64748b;
+      background: #ffffff;
+      color: #111827;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .reshare-room-row.selected .reshare-check {
+      background: #111827;
+      border-color: #111827;
+      color: var(--yellow);
+    }
+    .reshare-room-info {
+      min-width: 0;
+    }
+    .reshare-room-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .reshare-room-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 2px;
+    }
+    .reshare-ok-toggle {
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .reshare-ok-toggle.is-ok {
+      border-color: #22c55e;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .reshare-summary {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .order-confirm-note {
+      padding: 12px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      color: #1e3a8a;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .order-confirm-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .modal-btn.ok-green {
+      background: #16a34a;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+    .modal-btn.mixed-orange {
+      background: #ea580c;
+      border-color: #c2410c;
+      color: #ffffff;
+    }
+    .share-state-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .share-state-link {
+      border: none;
+      background: transparent;
+      color: #1d4ed8;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
     @media (max-width: 375px) {
       .container { padding: 12px 10px 24px; }
       .bundle-card { padding: 14px 11px; }
@@ -1398,6 +1569,10 @@
         <span id="summaryText">방 1개 · 사진 0장</span>
         <div class="summary-pills" id="summaryPills"></div>
       </div>
+      <div class="share-state-bar" id="shareStateBar">
+        <span id="shareStatusChip" class="share-status-chip neutral">사진 추가 대기</span>
+        <button type="button" id="shareStateActionBtn" class="share-state-link" style="display:none;"></button>
+      </div>
     </section>
 
     <section id="bundleList" class="bundle-list" aria-label="방별 사진 묶음"></section>
@@ -1457,6 +1632,45 @@
       <button type="button" id="shareNextBatchBtn" class="modal-btn kakao full">보내기</button>
       <div style="margin-top:10px;">
         <button type="button" id="shareModalCloseBtn" class="modal-btn full">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 공유 후 순서 확인 모달 (자동 완료 처리 금지) -->
+  <div id="orderConfirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="orderConfirmTitle">
+    <div class="modal-panel">
+      <h2 id="orderConfirmTitle" class="modal-title">카카오톡 전송 순서 확인</h2>
+      <div id="orderConfirmNote" class="order-confirm-note">
+        공유 창이 닫혔습니다. 앱은 카카오톡 안의 실제 전송 결과를 직접 읽을 수 없습니다.<br />
+        카카오톡 대화방에서 카드와 사진 순서를 직접 확인한 뒤 아래 버튼을 눌러 주세요.
+      </div>
+      <div id="orderConfirmMeta" class="modal-desc" style="margin-bottom:10px;"></div>
+      <div class="order-confirm-btns">
+        <button type="button" id="orderOkBtn" class="modal-btn ok-green">순서 정상</button>
+        <button type="button" id="orderMixedBtn" class="modal-btn mixed-orange">순서 섞임</button>
+      </div>
+      <div style="margin-top:10px;">
+        <button type="button" id="orderLaterBtn" class="modal-btn full">나중에 확인 (대기 유지)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 순서 섞임 시 방별 재공유 모달 -->
+  <div id="reshareModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reshareModalTitle">
+    <div class="modal-panel">
+      <h2 id="reshareModalTitle" class="modal-title">방별 재공유</h2>
+      <div class="reshare-warn">
+        이미 카카오톡에 보낸 사진은 앱에서 자동으로 삭제할 수 없습니다. 선택한 방을 다시 보내면 중복 전송될 수 있습니다.
+      </div>
+      <div id="reshareErrorBox" class="error-box">
+        <div id="reshareErrorMsg"></div>
+        <div id="reshareErrorDetail" class="error-detail"></div>
+      </div>
+      <div id="reshareRoomList" class="reshare-room-list"></div>
+      <div id="reshareSummary" class="reshare-summary"></div>
+      <button type="button" id="reshareStartBtn" class="modal-btn kakao full">선택한 방 재공유</button>
+      <div style="margin-top:10px;">
+        <button type="button" id="reshareCloseBtn" class="modal-btn full">닫기</button>
       </div>
     </div>
   </div>
@@ -1579,23 +1793,48 @@
         bundles: []
       };
 
+      const SHARE_STATUS_LABELS = {
+        idle: '사진 추가 대기',
+        preparing: '공유 준비 중',
+        ready: '공유 준비 완료',
+        sharing: '공유 창 실행',
+        cancelled: '사용자 공유 취소',
+        error: '공유 API 오류',
+        awaiting_confirm: '사용자 순서 확인 대기',
+        order_ok: '순서 정상 확인',
+        order_mixed: '순서 섞임 확인',
+        reshare_ready: '재공유 준비',
+        reshare_done: '재공유 완료'
+      };
+
       const photoMetaMap = new Map();
-      const photoBufferMap = new Map();
+      const photoBlobMap = new Map();   // photoId -> 원본 Blob (중복 메모리 적재 없음)
       const thumbUrlMap = new Map();
       const fullUrlMap = new Map();
-      const cardCacheMap = new Map();
+      const cardCacheMap = new Map();   // key -> { key, blob, type, name }
 
       let db = null;
       let persistTimer = null;
-      let cardPrebuildTimer = null;
+      let sharePrepTimer = null;
+      let sharePrepVersion = 0;
       let toastTimer = null;
       let pendingLightboxPhotoId = null;
       let pendingConfirmCallback = null;
       let sharePlan = null;
       let savePlan = null;
       let isRestoring = false;
+      let isShareInFlight = false;
+      let shareStatus = 'idle';
       let lastShareFailedInfo = null;
       let lastSaveFailedInfo = null;
+      let lastShareWasReshare = false;
+      let lastSharedCount = 0;
+      let lastOrderConfirmAt = null;
+      let preparedShareBundle = null;   // { version, entries, files, batches, totalFiles, error }
+      let reshareSelectedIds = new Set();
+      let reshareVerifiedIds = new Set();
+      let reshareErrorInfo = null;
+      let resharePlan = null;
       let liveCameraStream = null;
       let liveCameraBundleId = null;
       let liveCameraSessionCount = 0;
@@ -1782,14 +2021,14 @@
         try { await idbPut(STORE_META, payload); } catch (e) { console.warn(e); }
       }
 
-      async function persistPhotoRecord(meta, arrayBuffer, thumbBuffer = null) {
+      async function persistPhotoRecord(meta, blob, thumbBlob = null) {
         if (!db) return;
         try {
           await idbPut(STORE_PHOTOS, {
             id: meta.id, bundleId: meta.bundleId, order: meta.order,
             name: meta.name, type: meta.type, size: meta.size,
             source: meta.source, savedToAlbum: !!meta.savedToAlbum,
-            createdAt: meta.createdAt, data: arrayBuffer, thumb: thumbBuffer
+            createdAt: meta.createdAt, data: blob, thumb: thumbBlob
           });
         } catch (err) {
           console.warn('사진 저장 실패:', err);
@@ -1808,10 +2047,10 @@
         } catch (e) {}
       }
 
-      // 썸네일 생성 (원본 바이트는 절대 변경하지 않음)
-      async function createThumbnailBuffer(arrayBuffer, mimeType) {
+      // 썸네일 Blob 생성 (원본 Blob은 절대 변경하지 않음)
+      async function createThumbnailBlob(sourceBlob) {
         try {
-          const url = URL.createObjectURL(new Blob([arrayBuffer], { type: mimeType || 'image/jpeg' }));
+          const url = URL.createObjectURL(sourceBlob);
           try {
             const img = await loadImage(url);
             const maxDim = 320;
@@ -1821,8 +2060,7 @@
             const c = document.createElement('canvas');
             c.width = w; c.height = h;
             c.getContext('2d').drawImage(img, 0, 0, w, h);
-            const tb = await canvasToBlob(c, 'image/jpeg', 0.76);
-            return tb ? await tb.arrayBuffer() : null;
+            return await canvasToBlob(c, 'image/jpeg', 0.76);
           } finally {
             URL.revokeObjectURL(url);
           }
@@ -1846,10 +2084,9 @@
 
       function getThumbUrl(photoId) {
         if (thumbUrlMap.has(photoId)) return thumbUrlMap.get(photoId);
-        const buf = photoBufferMap.get(photoId);
-        const meta = photoMetaMap.get(photoId);
-        if (buf && meta) {
-          const url = URL.createObjectURL(new Blob([buf], { type: meta.type || 'image/jpeg' }));
+        const blob = photoBlobMap.get(photoId);
+        if (blob) {
+          const url = URL.createObjectURL(blob);
           thumbUrlMap.set(photoId, url);
           return url;
         }
@@ -1858,10 +2095,9 @@
 
       function getFullPhotoUrl(photoId) {
         if (fullUrlMap.has(photoId)) return fullUrlMap.get(photoId);
-        const buf = photoBufferMap.get(photoId);
-        const meta = photoMetaMap.get(photoId);
-        if (buf && meta) {
-          const url = URL.createObjectURL(new Blob([buf], { type: meta.type || 'image/jpeg' }));
+        const blob = photoBlobMap.get(photoId);
+        if (blob) {
+          const url = URL.createObjectURL(blob);
           fullUrlMap.set(photoId, url);
           return url;
         }
@@ -1873,7 +2109,7 @@
         if (fullUrlMap.has(photoId)) { URL.revokeObjectURL(fullUrlMap.get(photoId)); fullUrlMap.delete(photoId); }
       }
 
-      // 복원 직후 바이트를 미리 메모리로 읽어둠
+      // IndexedDB에서 Blob 형태로 복원 (신규 사진과 동일하게 처리, 복원 여부 구분 없음)
       async function restoreFromIDB() {
         isRestoring = true;
         try {
@@ -1902,7 +2138,6 @@
           }
 
           if (allPhotos.length > 0) {
-            setBanner(`복원된 사진 ${allPhotos.length}장 메모리로 불러오는 중...`, 'loading');
             const recordMap = new Map(allPhotos.map((p) => [p.id, p]));
             const validIds = new Set();
 
@@ -1912,21 +2147,28 @@
                 const pid = b.photoIds[i];
                 const rec = recordMap.get(pid);
                 if (!rec || !rec.data) continue;
+                const mime = rec.type || (rec.data instanceof Blob && rec.data.type) || 'image/jpeg';
+                // 기존 ArrayBuffer 저장본도 Blob으로 안전 정규화
+                const blob = rec.data instanceof Blob
+                  ? (rec.data.type ? rec.data : new Blob([rec.data], { type: mime }))
+                  : new Blob([rec.data], { type: mime });
                 validIds.add(pid);
                 ordered.push(pid);
                 photoMetaMap.set(pid, {
                   id: rec.id, bundleId: b.id, order: i,
-                  name: rec.name || `photo_${i + 1}.jpg`,
-                  type: rec.type || 'image/jpeg',
-                  size: rec.size || rec.data.byteLength,
+                  name: rec.name || `photo_${i + 1}.${extFromMime(mime)}`,
+                  type: mime,
+                  size: rec.size || blob.size,
                   source: rec.source || 'camera',
                   savedToAlbum: !!rec.savedToAlbum,
-                  createdAt: rec.createdAt || Date.now(),
-                  restoredFromIdb: true
+                  createdAt: rec.createdAt || Date.now()
                 });
-                photoBufferMap.set(pid, rec.data);
+                photoBlobMap.set(pid, blob);
                 if (rec.thumb) {
-                  thumbUrlMap.set(pid, URL.createObjectURL(new Blob([rec.thumb], { type: 'image/jpeg' })));
+                  const thumbBlob = rec.thumb instanceof Blob
+                    ? rec.thumb
+                    : new Blob([rec.thumb], { type: 'image/jpeg' });
+                  thumbUrlMap.set(pid, URL.createObjectURL(thumbBlob));
                 } else {
                   getThumbUrl(pid);
                 }
@@ -1939,7 +2181,7 @@
             }
 
             if (validIds.size > 0) {
-              setBanner(`복원 완료: 사진 ${validIds.size}장 메모리 준비됨`, 'ready', 4000);
+              setBanner(`저장된 사진 ${validIds.size}장 복원 완료`, 'ready', 3200);
             } else {
               setBanner('');
             }
@@ -2215,8 +2457,8 @@
         if (cardCacheMap.has(key)) return cardCacheMap.get(key);
         const canvas = renderFn();
         const blob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
-        const buffer = await blob.arrayBuffer();
-        const entry = { key, buffer, type: 'image/jpeg', name: fileName };
+        if (!blob || blob.size === 0) throw new Error(`카드 생성 실패: ${fileName}`);
+        const entry = { key, blob, type: 'image/jpeg', name: fileName };
         cardCacheMap.set(key, entry);
         return entry;
       }
@@ -2225,33 +2467,296 @@
         return state.bundles.filter((b) => b.photoIds.length > 0);
       }
 
-      function scheduleCardPrebuild() {
-        clearTimeout(cardPrebuildTimer);
-        cardPrebuildTimer = setTimeout(() => { prebuildAllCards().catch(() => {}); }, 220);
+      function setShareStatus(nextStatus, errInfo = null) {
+        shareStatus = nextStatus;
+        if (nextStatus === 'error') {
+          lastShareFailedInfo = errInfo || lastShareFailedInfo;
+        } else if (nextStatus === 'ready' || nextStatus === 'order_ok' || nextStatus === 'reshare_done') {
+          lastShareFailedInfo = null;
+        }
+        updateShareUIState();
       }
 
-      async function prebuildAllCards() {
-        const active = getActiveBundles();
-        const totalPhotos = active.reduce((s, b) => s + b.photoIds.length, 0);
-        const dateKey = state.showDate ? getTodayString() : 'nodate';
+      function scheduleCardPrebuild() {
+        scheduleSharePreparation();
+      }
 
-        const endText = (state.endCardText || '').trim() || DEFAULT_END_CARD_TEXT;
-        await getOrRenderCard(`site|${state.siteName}|${dateKey}`, () => renderSiteCardCanvas(state.siteName, state.showDate), '현장명.jpg');
-        await getOrRenderCard('arrow|v3', () => renderArrowCardCanvas(), '화살표.jpg');
-        for (let i = 0; i < active.length; i++) {
-          const b = active[i];
-          await getOrRenderCard(
-            `room|${b.id}|${i}|${b.type}|${b.roomLabel}|${b.photoIds.length}|${dateKey}`,
-            () => renderRoomCardCanvas(b, i, state.showDate),
-            `방위치_${i + 1}.jpg`
-          );
+      function scheduleSharePreparation() {
+        sharePrepVersion++;
+        const myVersion = sharePrepVersion;
+        preparedShareBundle = null;
+        const active = getActiveBundles();
+        if (!active.length) {
+          clearTimeout(sharePrepTimer);
+          setShareStatus('idle');
+          return;
         }
-        if (state.showEndCard) {
-          await getOrRenderCard(
-            `end|${state.siteName}|${endText}|${active.length}|${totalPhotos}|${dateKey}`,
-            () => renderEndCardCanvas(state.siteName, active.length, totalPhotos, state.showDate, endText),
-            '마무리.jpg'
-          );
+        if (shareStatus !== 'awaiting_confirm' && shareStatus !== 'order_mixed' && shareStatus !== 'reshare_ready') {
+          setShareStatus('preparing');
+        } else {
+          updateShareUIState();
+        }
+        clearTimeout(sharePrepTimer);
+        sharePrepTimer = setTimeout(() => {
+          prepareUnifiedShareBundle(myVersion);
+        }, 120);
+      }
+
+      // IndexedDB에서 단일 사진 Blob 조회 (메모리에 없으면 IDB에서 직접 Blob으로 읽음)
+      async function getPhotoBlobStrict(photoId) {
+        if (photoBlobMap.has(photoId)) {
+          const existing = photoBlobMap.get(photoId);
+          if (existing instanceof Blob && existing.size > 0) return existing;
+        }
+        if (!db) throw new Error('저장소에 연결되어 있지 않습니다.');
+        const rec = await idbGet(STORE_PHOTOS, photoId);
+        if (!rec || !rec.data) throw new Error(`사진 데이터를 찾을 수 없습니다 (${photoId})`);
+        const mime = rec.type || (rec.data instanceof Blob && rec.data.type) || 'image/jpeg';
+        const blob = rec.data instanceof Blob
+          ? (rec.data.type ? rec.data : new Blob([rec.data], { type: mime }))
+          : new Blob([rec.data], { type: mime });
+        if (blob.size === 0) throw new Error(`사진 파일이 비어 있습니다 (${photoId})`);
+        photoBlobMap.set(photoId, blob);
+        return blob;
+      }
+
+      // 30장 이하 무조건 단일 배열! 31장 이상만 방 경계(단일 방 30 초과 시 방 내부) 분할.
+      // 복원 사진 여부에 따른 분기 로직은 일절 존재하지 않음!
+      function splitUnifiedEntriesIntoBatches(roomBlocks, endCardEntry) {
+        const totalItems = roomBlocks.reduce((s, r) => s + r.entries.length, 0) + (endCardEntry ? 1 : 0);
+        if (totalItems === 0) return [];
+
+        if (totalItems <= MAX_BUBBLE) {
+          const allEntries = [];
+          roomBlocks.forEach((rb) => allEntries.push(...rb.entries));
+          if (endCardEntry) allEntries.push(endCardEntry);
+          return [{
+            id: 'b_all',
+            label: '전체 한 번에 보내기',
+            detail: `총 ${totalItems}장`,
+            entries: allEntries,
+            files: allEntries.map((e) => e.file),
+            done: false
+          }];
+        }
+
+        const batches = [];
+        let currentEntries = [];
+        let currentNames = [];
+
+        const flushCurrent = () => {
+          if (!currentEntries.length) return;
+          batches.push({
+            id: `b_chunk_${batches.length}`,
+            label: currentNames.join(' · '),
+            detail: `카드·사진 ${currentEntries.length}장`,
+            entries: currentEntries,
+            files: currentEntries.map((e) => e.file),
+            done: false
+          });
+          currentEntries = [];
+          currentNames = [];
+        };
+
+        for (const rb of roomBlocks) {
+          if (rb.entries.length > MAX_BUBBLE) {
+            flushCurrent();
+            const partTotal = Math.ceil(rb.entries.length / MAX_BUBBLE);
+            for (let start = 0; start < rb.entries.length; start += MAX_BUBBLE) {
+              const slice = rb.entries.slice(start, start + MAX_BUBBLE);
+              const partNo = Math.floor(start / MAX_BUBBLE) + 1;
+              const partLabel = `${rb.name} (${partNo}/${partTotal})`;
+              if (partNo < partTotal) {
+                batches.push({
+                  id: `b_chunk_${batches.length}`,
+                  label: partLabel,
+                  detail: `카드·사진 ${slice.length}장`,
+                  entries: slice,
+                  files: slice.map((e) => e.file),
+                  done: false
+                });
+              } else {
+                currentEntries.push(...slice);
+                currentNames.push(partLabel);
+              }
+            }
+            continue;
+          }
+          if (currentEntries.length > 0 && currentEntries.length + rb.entries.length > MAX_BUBBLE) {
+            flushCurrent();
+          }
+          currentEntries.push(...rb.entries);
+          currentNames.push(rb.origIndex === 0 ? `현장명+${rb.name}` : `↔ ${rb.name}`);
+        }
+
+        if (endCardEntry) {
+          if (currentEntries.length > 0 && currentEntries.length + 1 > MAX_BUBBLE) flushCurrent();
+          currentEntries.push(endCardEntry);
+          currentNames.push('마무리');
+        }
+        flushCurrent();
+        return batches;
+      }
+
+      // 통합 공유 File 배열 생성 (원래 인덱스 슬롯 배치로 비동기 순서 뒤바뀜 원천 차단!)
+      async function buildUnifiedPreparedBundle(selectedBundleIds = null, includeSiteAndEnd = true) {
+        const allActive = getActiveBundles();
+        const targetList = [];
+        allActive.forEach((b, origIdx) => {
+          if (!selectedBundleIds || selectedBundleIds.has(b.id)) {
+            targetList.push({ bundle: b, origIndex: origIdx });
+          }
+        });
+        if (!targetList.length) return null;
+
+        const dateKey = state.showDate ? getTodayString() : 'nodate';
+        const totalPhotos = allActive.reduce((s, b) => s + b.photoIds.length, 0);
+        const endText = (state.endCardText || '').trim() || DEFAULT_END_CARD_TEXT;
+
+        // 1단계: 카드와 사진 명세(원래 화면 순서 그대로) 구성
+        const descriptors = [];
+        const addDesc = (d) => descriptors.push({ ...d, seqIndex: descriptors.length, uniqueId: `${d.kind}_${d.idKey}_${descriptors.length}` });
+
+        const siteCardPromise = includeSiteAndEnd
+          ? getOrRenderCard(`site|${state.siteName}|${dateKey}`, () => renderSiteCardCanvas(state.siteName, state.showDate), '현장명.jpg')
+          : null;
+        const needArrow = targetList.some((t) => t.origIndex > 0);
+        const arrowCardPromise = needArrow
+          ? getOrRenderCard('arrow|v3', () => renderArrowCardCanvas(), '화살표.jpg')
+          : null;
+        const endCardPromise = (includeSiteAndEnd && state.showEndCard)
+          ? getOrRenderCard(`end|${state.siteName}|${endText}|${allActive.length}|${totalPhotos}|${dateKey}`, () => renderEndCardCanvas(state.siteName, allActive.length, totalPhotos, state.showDate, endText), '마무리.jpg')
+          : null;
+
+        targetList.forEach(({ bundle, origIndex }) => {
+          if (includeSiteAndEnd && origIndex === 0) {
+            addDesc({ kind: 'site', idKey: 'site', bundleId: bundle.id, origIndex, label: '현장명' });
+          } else if (origIndex > 0) {
+            // 1번 방(origIndex === 0)에는 화살표 미삽입, 2번 방부터 항상 화살표 삽입
+            addDesc({ kind: 'arrow', idKey: `arrow_${origIndex}`, bundleId: bundle.id, origIndex, label: '↔' });
+          }
+          addDesc({ kind: 'room', idKey: bundle.id, bundleId: bundle.id, bundle, origIndex, label: bundle.roomLabel || `${origIndex + 1}번 방` });
+          bundle.photoIds.forEach((pid, pIdx) => {
+            addDesc({ kind: 'photo', idKey: pid, photoId: pid, bundleId: bundle.id, origIndex, photoIdx: pIdx + 1, label: `사진 ${pIdx + 1}` });
+          });
+        });
+
+        if (includeSiteAndEnd && state.showEndCard) {
+          addDesc({ kind: 'end', idKey: 'end', bundleId: null, origIndex: -1, label: '마무리' });
+        }
+
+        // 2단계: 비동기 변환 결과를 원래 seqIndex 슬롯에 정확히 배치!
+        const baseTime = Date.now() - (descriptors.length + 20) * 1000;
+        const entries = new Array(descriptors.length);
+
+        await Promise.all(descriptors.map(async (d) => {
+          const seqNum = String(d.seqIndex + 1).padStart(3, '0');
+          const lm = baseTime + d.seqIndex * 1000;
+          let file;
+
+          if (d.kind === 'site') {
+            const card = await siteCardPromise;
+            file = new File([card.blob], `${seqNum}_${card.name}`, { type: card.type || 'image/jpeg', lastModified: lm });
+          } else if (d.kind === 'arrow') {
+            const card = await arrowCardPromise;
+            file = new File([card.blob], `${seqNum}_${card.name}`, { type: card.type || 'image/jpeg', lastModified: lm });
+          } else if (d.kind === 'end') {
+            const card = await endCardPromise;
+            file = new File([card.blob], `${seqNum}_${card.name}`, { type: card.type || 'image/jpeg', lastModified: lm });
+          } else if (d.kind === 'room') {
+            const card = await getOrRenderCard(
+              `room|${d.bundle.id}|${d.origIndex}|${d.bundle.type}|${d.bundle.roomLabel}|${d.bundle.photoIds.length}|${dateKey}`,
+              () => renderRoomCardCanvas(d.bundle, d.origIndex, state.showDate),
+              `방위치_${d.origIndex + 1}.jpg`
+            );
+            file = new File([card.blob], `${seqNum}_${card.name}`, { type: card.type || 'image/jpeg', lastModified: lm });
+          } else {
+            // 신규 사진·복원 사진 완전 동일한 절차: Blob -> File (원본 MIME·확장자 유지, 누락 금지!)
+            const meta = photoMetaMap.get(d.photoId);
+            if (!meta) throw new Error(`사진 메타 정보가 없습니다 (${d.label})`);
+            const blob = await getPhotoBlobStrict(d.photoId);
+            const mime = meta.type || blob.type || 'image/jpeg';
+            const ext = extFromMime(mime, meta.name);
+            file = new File([blob], `${seqNum}_photo_${String(d.photoIdx).padStart(2, '0')}.${ext}`, {
+              type: mime,
+              lastModified: lm
+            });
+          }
+
+          entries[d.seqIndex] = {
+            uniqueId: d.uniqueId,
+            seqIndex: d.seqIndex,
+            kind: d.kind,
+            bundleId: d.bundleId,
+            origIndex: d.origIndex,
+            photoId: d.photoId || null,
+            label: d.label,
+            file
+          };
+        }));
+
+        // 3단계: 방 블록 재조립 (원래 seqIndex 순서 그대로 보장)
+        const roomBlockMap = new Map();
+        let endCardEntry = null;
+        for (const e of entries) {
+          if (e.kind === 'end') {
+            endCardEntry = e;
+            continue;
+          }
+          if (!roomBlockMap.has(e.bundleId)) {
+            const t = targetList.find((x) => x.bundle.id === e.bundleId);
+            roomBlockMap.set(e.bundleId, {
+              bundleId: e.bundleId,
+              origIndex: t ? t.origIndex : e.origIndex,
+              name: t ? (t.bundle.roomLabel || `${t.origIndex + 1}번 방`) : '방',
+              entries: []
+            });
+          }
+          roomBlockMap.get(e.bundleId).entries.push(e);
+        }
+
+        const roomBlocks = targetList
+          .map((t) => roomBlockMap.get(t.bundle.id))
+          .filter(Boolean);
+
+        const batches = splitUnifiedEntriesIntoBatches(roomBlocks, endCardEntry);
+        const totalFiles = entries.length;
+        const reason = totalFiles <= MAX_BUBBLE
+          ? `전체 ${totalFiles}장 (30장 이하) · 한 번에 공유합니다.`
+          : `전체 ${totalFiles}장 (30장 초과) · 방 경계 기준으로 ${batches.length}번 나눠 공유합니다.`;
+
+        return {
+          totalFiles,
+          entries,
+          files: entries.map((e) => e.file),
+          batches,
+          reason
+        };
+      }
+
+      async function prepareUnifiedShareBundle(version) {
+        try {
+          const bundle = await buildUnifiedPreparedBundle(null, true);
+          if (version !== sharePrepVersion) return;
+          if (!bundle) {
+            preparedShareBundle = null;
+            setShareStatus('idle');
+            return;
+          }
+          preparedShareBundle = { ...bundle, version };
+          if (shareStatus !== 'awaiting_confirm' && shareStatus !== 'order_mixed' && shareStatus !== 'reshare_ready' && shareStatus !== 'sharing') {
+            setShareStatus('ready');
+          } else {
+            updateShareUIState();
+          }
+        } catch (err) {
+          if (version !== sharePrepVersion) return;
+          console.error('공유 준비 실패:', err);
+          preparedShareBundle = null;
+          setShareStatus('error', {
+            title: '공유 파일 준비 중 오류가 발생했습니다.',
+            detail: err && err.message ? err.message : String(err)
+          });
         }
       }
 
@@ -2289,225 +2794,6 @@
         return ids;
       }
 
-      function hasAnyRestoredPhoto(activeBundles) {
-        return activeBundles.some((b) =>
-          b.photoIds.some((pid) => {
-            const m = photoMetaMap.get(pid);
-            return m && m.restoredFromIdb;
-          })
-        );
-      }
-
-      function assemblePlanFromBlocks(active, roomBlocks, endCard) {
-        const restoredMode = hasAnyRestoredPhoto(active);
-        const totalItems = roomBlocks.reduce((s, r) => s + r.items.length, 0) + (endCard ? 1 : 0);
-        const batches = [];
-
-        if (restoredMode) {
-          for (const rb of roomBlocks) {
-            if (rb.items.length <= MAX_BUBBLE) {
-              batches.push({
-                id: `b_room_${rb.index}`,
-                label: rb.index === 0 ? `현장명 + ${rb.name}` : `↔ ${rb.name}`,
-                detail: rb.index === 0
-                  ? `현장명 카드 · 방위치 카드 · 사진 ${rb.photoCount}장`
-                  : `화살표 카드 · 방위치 카드 · 사진 ${rb.photoCount}장`,
-                items: rb.items,
-                done: false
-              });
-            } else {
-              const partTotal = Math.ceil(rb.items.length / MAX_BUBBLE);
-              for (let start = 0; start < rb.items.length; start += MAX_BUBBLE) {
-                const slice = rb.items.slice(start, start + MAX_BUBBLE);
-                const partNo = Math.floor(start / MAX_BUBBLE) + 1;
-                batches.push({
-                  id: `b_room_${rb.index}_${partNo}`,
-                  label: `${rb.index === 0 && partNo === 1 ? '현장명 + ' : (rb.index > 0 && partNo === 1 ? '↔ ' : '')}${rb.name} (${partNo}/${partTotal})`,
-                  detail: `카드·사진 ${slice.length}장`,
-                  items: slice,
-                  done: false
-                });
-              }
-            }
-          }
-          if (endCard) {
-            batches.push({
-              id: 'b_end',
-              label: '마무리 카드',
-              detail: '가로형 마무리 카드 1장',
-              items: [{ kind: 'card', card: endCard, label: '마무리' }],
-              done: false
-            });
-          }
-          return {
-            reason: '복원된 사진이 포함되어 순서가 섞이지 않도록 방위치마다 차례로 나눠 보냅니다. (현장명은 1번 방과 함께, 마무리 카드는 따로 마지막)',
-            totalItems,
-            batches
-          };
-        }
-
-        if (totalItems <= MAX_BUBBLE) {
-          const allItems = [];
-          roomBlocks.forEach((rb) => allItems.push(...rb.items));
-          if (endCard) allItems.push({ kind: 'card', card: endCard, label: '마무리' });
-          return {
-            reason: '전체 30장 이내로 한 번에 전송합니다.',
-            totalItems,
-            batches: [{
-              id: 'b_all',
-              label: '전체 한 번에 보내기',
-              detail: `총 ${totalItems}장`,
-              items: allItems,
-              done: false
-            }]
-          };
-        }
-
-        let currentItems = [];
-        let currentNames = [];
-        const flushCurrent = () => {
-          if (!currentItems.length) return;
-          batches.push({
-            id: `b_chunk_${batches.length}`,
-            label: currentNames.join(' · '),
-            detail: `카드·사진 ${currentItems.length}장`,
-            items: currentItems,
-            done: false
-          });
-          currentItems = [];
-          currentNames = [];
-        };
-
-        for (const rb of roomBlocks) {
-          if (rb.items.length > MAX_BUBBLE) {
-            flushCurrent();
-            const partTotal = Math.ceil(rb.items.length / MAX_BUBBLE);
-            for (let start = 0; start < rb.items.length; start += MAX_BUBBLE) {
-              const slice = rb.items.slice(start, start + MAX_BUBBLE);
-              const partNo = Math.floor(start / MAX_BUBBLE) + 1;
-              const partLabel = `${rb.name} (${partNo}/${partTotal})`;
-              if (partNo < partTotal) {
-                batches.push({
-                  id: `b_chunk_${batches.length}`,
-                  label: partLabel,
-                  detail: `카드·사진 ${slice.length}장`,
-                  items: slice,
-                  done: false
-                });
-              } else {
-                currentItems.push(...slice);
-                currentNames.push(partLabel);
-              }
-            }
-            continue;
-          }
-          if (currentItems.length > 0 && currentItems.length + rb.items.length > MAX_BUBBLE) {
-            flushCurrent();
-          }
-          currentItems.push(...rb.items);
-          currentNames.push(rb.index === 0 ? `현장명+${rb.name}` : `↔ ${rb.name}`);
-        }
-
-        if (endCard) {
-          if (currentItems.length > 0 && currentItems.length + 1 > MAX_BUBBLE) flushCurrent();
-          currentItems.push({ kind: 'card', card: endCard, label: '마무리' });
-          currentNames.push('마무리');
-        }
-        flushCurrent();
-
-        return {
-          reason: `전체 ${totalItems}장으로 30장을 넘어 방 경계에서 ${batches.length}번 나눠 보냅니다.`,
-          totalItems,
-          batches
-        };
-      }
-
-      function buildSharePlanSync() {
-        const active = getActiveBundles();
-        if (!active.length) return null;
-        const dateKey = state.showDate ? getTodayString() : 'nodate';
-        const totalPhotos = active.reduce((s, b) => s + b.photoIds.length, 0);
-
-        const endText = (state.endCardText || '').trim() || DEFAULT_END_CARD_TEXT;
-        const siteKey = `site|${state.siteName}|${dateKey}`;
-        const arrowKey = 'arrow|v3';
-        const endKey = `end|${state.siteName}|${endText}|${active.length}|${totalPhotos}|${dateKey}`;
-        if (!cardCacheMap.has(siteKey) || !cardCacheMap.has(arrowKey)) return null;
-        if (state.showEndCard && !cardCacheMap.has(endKey)) return null;
-
-        const siteCard = cardCacheMap.get(siteKey);
-        const arrowCard = cardCacheMap.get(arrowKey);
-        const endCard = state.showEndCard ? cardCacheMap.get(endKey) : null;
-
-        const roomBlocks = [];
-        for (let i = 0; i < active.length; i++) {
-          const b = active[i];
-          const rKey = `room|${b.id}|${i}|${b.type}|${b.roomLabel}|${b.photoIds.length}|${dateKey}`;
-          if (!cardCacheMap.has(rKey)) return null;
-          const items = [];
-          items.push({ kind: 'card', card: i === 0 ? siteCard : arrowCard, label: i === 0 ? '현장명' : '↔' });
-          items.push({ kind: 'card', card: cardCacheMap.get(rKey), label: b.roomLabel || `방 ${i + 1}` });
-          for (let p = 0; p < b.photoIds.length; p++) items.push({ kind: 'photo', photoId: b.photoIds[p], photoIdx: p + 1 });
-          roomBlocks.push({ index: i, name: b.roomLabel || `방 ${i + 1}`, photoCount: b.photoIds.length, items });
-        }
-        return assemblePlanFromBlocks(active, roomBlocks, endCard);
-      }
-
-      async function buildSharePlan() {
-        const active = getActiveBundles();
-        if (!active.length) return null;
-        await prebuildAllCards();
-        const dateKey = state.showDate ? getTodayString() : 'nodate';
-        const totalPhotos = active.reduce((s, b) => s + b.photoIds.length, 0);
-
-        const endText = (state.endCardText || '').trim() || DEFAULT_END_CARD_TEXT;
-        const siteCard = await getOrRenderCard(`site|${state.siteName}|${dateKey}`, () => renderSiteCardCanvas(state.siteName, state.showDate), '현장명.jpg');
-        const arrowCard = await getOrRenderCard('arrow|v3', () => renderArrowCardCanvas(), '화살표.jpg');
-        const endCard = state.showEndCard
-          ? await getOrRenderCard(`end|${state.siteName}|${endText}|${active.length}|${totalPhotos}|${dateKey}`, () => renderEndCardCanvas(state.siteName, active.length, totalPhotos, state.showDate, endText), '마무리.jpg')
-          : null;
-
-        const roomBlocks = [];
-        for (let i = 0; i < active.length; i++) {
-          const b = active[i];
-          const roomCard = await getOrRenderCard(
-            `room|${b.id}|${i}|${b.type}|${b.roomLabel}|${b.photoIds.length}|${dateKey}`,
-            () => renderRoomCardCanvas(b, i, state.showDate),
-            `방위치_${i + 1}.jpg`
-          );
-          const items = [];
-          items.push({ kind: 'card', card: i === 0 ? siteCard : arrowCard, label: i === 0 ? '현장명' : '↔' });
-          items.push({ kind: 'card', card: roomCard, label: b.roomLabel || `방 ${i + 1}` });
-          for (let p = 0; p < b.photoIds.length; p++) items.push({ kind: 'photo', photoId: b.photoIds[p], photoIdx: p + 1 });
-          roomBlocks.push({ index: i, name: b.roomLabel || `방 ${i + 1}`, photoCount: b.photoIds.length, items });
-        }
-        return assemblePlanFromBlocks(active, roomBlocks, endCard);
-      }
-
-      function buildOrderedFiles(items, seqOffset = 0) {
-        const baseTime = Date.now() - (items.length + 20) * 1000;
-        const files = [];
-        for (let i = 0; i < items.length; i++) {
-          const it = items[i];
-          const num = String(seqOffset + i + 1).padStart(3, '0');
-          const lm = baseTime + i * 1000;
-          if (it.kind === 'card') {
-            files.push(new File([it.card.buffer], `${num}_${it.card.name}`, {
-              type: it.card.type || 'image/jpeg', lastModified: lm
-            }));
-          } else {
-            const meta = photoMetaMap.get(it.photoId);
-            const buf = photoBufferMap.get(it.photoId);
-            if (!meta || !buf) continue;
-            const ext = extFromMime(meta.type, meta.name);
-            files.push(new File([buf], `${num}_photo_${String(it.photoIdx).padStart(2, '0')}.${ext}`, {
-              type: meta.type || 'image/jpeg', lastModified: lm
-            }));
-          }
-        }
-        return files;
-      }
-
       // 실패 이유 한국어 변환
       function describeShareFailure(res) {
         if (res.reason === 'unsupported') {
@@ -2543,10 +2829,21 @@
       async function invokeShareFiles(files) {
         if (!files || !files.length) return { ok: false, reason: 'empty' };
         if (typeof navigator.share !== 'function') return { ok: false, reason: 'unsupported' };
-        if (navigator.canShare) {
-          let can = false;
-          try { can = navigator.canShare({ files }); } catch (e) { can = false; }
-          if (!can) return { ok: false, reason: 'unsupported' };
+        if (typeof navigator.canShare !== 'function') {
+          return { ok: false, reason: 'unsupported', error: new Error('navigator.canShare 미지원') };
+        }
+        let can = false;
+        try {
+          can = navigator.canShare({ files });
+        } catch (e) {
+          return { ok: false, reason: 'error', error: e };
+        }
+        if (!can) {
+          return {
+            ok: false,
+            reason: 'unsupported',
+            error: new Error(`canShare({ files }) 거부 (${files.length}장)`)
+          };
         }
         try {
           await navigator.share({ files });
@@ -2705,10 +3002,9 @@
           c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
           const blob = await canvasToBlob(c, 'image/jpeg', 0.92);
           if (!blob || blob.size === 0) throw new Error('캡처 실패');
-          const arrayBuffer = await blob.arrayBuffer();
 
           const photoId = uid('photo');
-          const mime = 'image/jpeg';
+          const mime = blob.type || 'image/jpeg';
           const order = bundle.photoIds.length;
           const meta = {
             id: photoId,
@@ -2716,33 +3012,30 @@
             order,
             name: `cam_${Date.now()}_${order + 1}.jpg`,
             type: mime,
-            size: arrayBuffer.byteLength,
+            size: blob.size,
             source: 'camera',
             savedToAlbum: false,
-            createdAt: Date.now(),
-            restoredFromIdb: false
+            createdAt: Date.now()
           };
 
           photoMetaMap.set(photoId, meta);
-          photoBufferMap.set(photoId, arrayBuffer);
-          const url = URL.createObjectURL(new Blob([arrayBuffer], { type: mime }));
+          photoBlobMap.set(photoId, blob);
+          const url = URL.createObjectURL(blob);
           thumbUrlMap.set(photoId, url);
           bundle.photoIds.push(photoId);
           liveCameraSessionCount++;
 
-          // 방금 찍은 사진 미리보기 + 카운트 즉시 업데이트 (카메라는 그대로 열려 있음!)
           const lastThumb = document.getElementById('cameraLastThumb');
           lastThumb.src = url;
           lastThumb.classList.add('show');
           updateLiveCameraHeader();
           updateSummaryAndBottomBar();
 
-          // 저장은 비동기로 백그라운드 처리해 다음 셔터가 막히지 않게 함
           persistStateNow().catch(() => {});
-          createThumbnailBuffer(arrayBuffer, mime).then((tb) => {
-            persistPhotoRecord(meta, arrayBuffer, tb).catch(() => {});
+          createThumbnailBlob(blob).then((tb) => {
+            persistPhotoRecord(meta, blob, tb).catch(() => {});
           });
-          scheduleCardPrebuild();
+          scheduleSharePreparation();
         } catch (err) {
           console.warn('연속 촬영 캡처 오류:', err);
           showToast('촬영에 실패했습니다. 다시 눌러주세요.');
@@ -2783,6 +3076,9 @@
           return;
         }
 
+        sharePrepVersion++;
+        preparedShareBundle = null;
+        setShareStatus('preparing');
         setBanner(`${source === 'camera' ? '촬영 사진' : '앨범 사진'} ${files.length}장 불러오는 중...`, 'loading');
         let added = 0;
         let failed = 0;
@@ -2791,11 +3087,14 @@
         try {
           for (const file of files) {
             try {
-              const arrayBuffer = await readFileAsArrayBuffer(file);
-              if (!arrayBuffer || arrayBuffer.byteLength === 0) throw new Error('빈 파일');
+              if (!file || file.size === 0) throw new Error('빈 파일');
+              const mime = inferMime(file);
+              // File/Blob 자체를 단일 원본 Blob으로 유지 (중복 메모리 복제 방지)
+              const ab = await readFileAsArrayBuffer(file);
+              if (!ab || ab.byteLength === 0) throw new Error('빈 파일');
+              const blob = new Blob([ab], { type: mime });
 
               const photoId = uid('photo');
-              const mime = inferMime(file);
               const order = bundle.photoIds.length;
               const meta = {
                 id: photoId,
@@ -2803,38 +3102,34 @@
                 order,
                 name: file.name || `photo_${order + 1}.${extFromMime(mime)}`,
                 type: mime,
-                size: arrayBuffer.byteLength,
+                size: blob.size,
                 source,
                 savedToAlbum: source === 'album',
-                createdAt: Date.now(),
-                restoredFromIdb: false
+                createdAt: Date.now()
               };
 
-              // 메모리 등록 + 즉시 ObjectURL 썸네일 생성 (IndexedDB/리사이즈 대기 전에 화면 표시!)
               photoMetaMap.set(photoId, meta);
-              photoBufferMap.set(photoId, arrayBuffer);
-              thumbUrlMap.set(photoId, URL.createObjectURL(new Blob([arrayBuffer], { type: mime })));
+              photoBlobMap.set(photoId, blob);
+              thumbUrlMap.set(photoId, URL.createObjectURL(blob));
               bundle.photoIds.push(photoId);
               added++;
 
-              pendingPersist.push({ meta, arrayBuffer, mime });
+              pendingPersist.push({ meta, blob });
             } catch (err) {
               console.warn('사진 읽기 실패:', err);
               failed++;
             }
           }
 
-          // 즉시 화면 갱신!
           renderAll();
           await persistStateNow();
 
-          // 백그라운드에서 IndexedDB 저장 및 경량 썸네일 생성
           for (const item of pendingPersist) {
-            const thumbBuf = await createThumbnailBuffer(item.arrayBuffer, item.mime);
-            await persistPhotoRecord(item.meta, item.arrayBuffer, thumbBuf);
+            const thumbBlob = await createThumbnailBlob(item.blob);
+            await persistPhotoRecord(item.meta, item.blob, thumbBlob);
           }
 
-          scheduleCardPrebuild();
+          scheduleSharePreparation();
 
           if (added > 0 && failed === 0) {
             setBanner('', 'ready');
@@ -2876,7 +3171,9 @@
           const m = photoMetaMap.get(pid);
           if (m) m.order = i;
         });
+        resharePlan = null;
         await persistStateNow();
+        scheduleSharePreparation();
         renderAll();
         if (pendingLightboxPhotoId === photoId) refreshLightboxControls(photoId);
       }
@@ -2887,7 +3184,7 @@
         if (!bundle) return;
         bundle.photoIds = bundle.photoIds.filter((id) => id !== photoId);
         photoMetaMap.delete(photoId);
-        photoBufferMap.delete(photoId);
+        photoBlobMap.delete(photoId);
         revokePhotoUrls(photoId);
         if (db) await idbDelete(STORE_PHOTOS, photoId).catch(() => {});
         await persistStateNow();
@@ -2902,7 +3199,7 @@
         if (!bundle) return;
         for (const pid of bundle.photoIds) {
           photoMetaMap.delete(pid);
-          photoBufferMap.delete(pid);
+          photoBlobMap.delete(pid);
           revokePhotoUrls(pid);
           if (db) await idbDelete(STORE_PHOTOS, pid).catch(() => {});
         }
@@ -2919,14 +3216,21 @@
       async function resetAll() {
         for (const pid of Array.from(photoMetaMap.keys())) revokePhotoUrls(pid);
         photoMetaMap.clear();
-        photoBufferMap.clear();
+        photoBlobMap.clear();
         cardCacheMap.clear();
+        preparedShareBundle = null;
+        reshareSelectedIds.clear();
+        reshareVerifiedIds.clear();
+        reshareErrorInfo = null;
+        lastOrderConfirmAt = null;
+        lastShareWasReshare = false;
         state.siteName = '';
         state.showDate = false;
         state.showEndCard = true;
         state.endCardText = DEFAULT_END_CARD_TEXT;
         state.bundles = [createEmptyBundle()];
         hideContinueCamBar();
+        setShareStatus('idle');
         if (db) {
           await idbClear(STORE_PHOTOS).catch(() => {});
           await idbClear(STORE_META).catch(() => {});
@@ -2982,10 +3286,10 @@
         for (let i = 0; i < batch.photoIds.length; i++) {
           const pid = batch.photoIds[i];
           const meta = photoMetaMap.get(pid);
-          const buf = photoBufferMap.get(pid);
-          if (!meta || !buf) continue;
+          const blob = photoBlobMap.get(pid);
+          if (!meta || !blob) continue;
           const ext = extFromMime(meta.type, meta.name);
-          files.push(new File([buf], `현장촬영_${String(i + 1).padStart(3, '0')}.${ext}`, {
+          files.push(new File([blob], `현장촬영_${String(i + 1).padStart(3, '0')}.${ext}`, {
             type: meta.type || 'image/jpeg',
             lastModified: baseTime + i * 1000
           }));
@@ -3058,67 +3362,91 @@
         }
       }
 
-      // 하단 카카오톡 공유 버튼
-      async function handleShareButtonClick() {
+      function openOrderConfirmModal(count, isReshare) {
+        lastShareWasReshare = !!isReshare;
+        lastSharedCount = count || 0;
+        document.getElementById('orderConfirmMeta').textContent =
+          `${isReshare ? '재공유' : '전체 공유'} 요청 수: ${lastSharedCount}장 (앱에서 전송 성공 여부를 단정하지 않습니다.)`;
+        setShareStatus('awaiting_confirm');
+        openModal('orderConfirmModal');
+      }
+
+      // 하단 카카오톡 공유 버튼 (준비 완료된 확정 배열로 동기 호출!)
+      function handleShareButtonClick() {
+        if (isShareInFlight) return;
         const active = getActiveBundles();
         if (!active.length) {
           showToast('먼저 사진을 추가해 주세요.');
           return;
         }
-        if (isRestoring) {
-          showToast('사진을 복원하는 중입니다. 잠시 후 다시 눌러주세요.');
-          return;
-        }
-
-        let plan = buildSharePlanSync();
-        if (!plan) plan = await buildSharePlan();
-        if (!plan || !plan.batches.length) {
-          showToast('공유할 항목이 없습니다.');
-          return;
-        }
-
-        lastShareFailedInfo = null;
-        if (plan.batches.length === 1) {
-          const files = buildOrderedFiles(plan.batches[0].items, 0);
-          const res = await invokeShareFiles(files);
-          if (res.ok) {
-            showToast(`총 ${files.length}장 전송 완료!`);
-          } else if (res.reason === 'abort') {
-            showToast('공유를 취소했습니다.');
-          } else {
-            // 실패 이유를 화면에 명확히 보여주고 다시 시도 버튼 제공!
-            sharePlan = plan;
-            lastShareFailedInfo = describeShareFailure(res);
+        if (isRestoring || shareStatus === 'preparing' || !preparedShareBundle || preparedShareBundle.version !== sharePrepVersion) {
+          if (shareStatus === 'error' && lastShareFailedInfo) {
+            sharePlan = null;
             renderShareModal();
             openModal('shareModal');
+          } else {
+            showToast('사진 공유 파일을 준비 중입니다. 잠시만 기다려 주세요.');
           }
           return;
         }
 
+        const plan = preparedShareBundle;
+        lastShareFailedInfo = null;
+
+        // 30장 이하: 복원·신규 구분 없이 무조건 한 번에 공유!
+        if (plan.batches.length === 1) {
+          isShareInFlight = true;
+          setShareStatus('sharing');
+          const files = plan.batches[0].files;
+          invokeShareFiles(files).then((res) => {
+            isShareInFlight = false;
+            if (res.ok) {
+              openOrderConfirmModal(files.length, false);
+            } else if (res.reason === 'abort') {
+              setShareStatus('cancelled');
+              showToast('공유를 취소했습니다. 원본 사진은 그대로 유지됩니다.');
+            } else {
+              sharePlan = plan;
+              setShareStatus('error', describeShareFailure(res));
+              renderShareModal();
+              openModal('shareModal');
+            }
+          });
+          return;
+        }
+
+        // 31장 이상: 방 경계(단일 방 30 초과 시 방 내부) 분할 공유 모달
         sharePlan = plan;
         renderShareModal();
         openModal('shareModal');
       }
 
-      async function executeShareBatch(batch, seqOffset) {
-        const files = buildOrderedFiles(batch.items, seqOffset);
-        const res = await invokeShareFiles(files);
-        if (res.ok) {
-          batch.done = true;
-          lastShareFailedInfo = null;
-          showToast(`${batch.label} 전송 완료!`);
+      async function executeShareBatch(batch, isReshare = false) {
+        if (isShareInFlight) return { ok: false, reason: 'busy' };
+        isShareInFlight = true;
+        setShareStatus('sharing');
+        try {
+          const files = batch.files;
+          const res = await invokeShareFiles(files);
+          if (res.ok) {
+            batch.done = true;
+            lastShareFailedInfo = null;
+            showToast(`${batch.label} 공유 창 완료 (${files.length}장)`);
+            return res;
+          }
+          if (res.reason === 'abort') {
+            setShareStatus('cancelled');
+            showToast('공유를 취소했습니다. 원본 사진은 그대로 유지됩니다.');
+          } else {
+            setShareStatus('error', describeShareFailure(res));
+          }
           return res;
+        } finally {
+          isShareInFlight = false;
         }
-        if (res.reason === 'abort') {
-          showToast('공유를 취소했습니다.');
-        } else {
-          lastShareFailedInfo = describeShareFailure(res);
-        }
-        return res;
       }
 
       function renderShareModal() {
-        if (!sharePlan) return;
         const errBox = document.getElementById('shareErrorBox');
         if (lastShareFailedInfo) {
           document.getElementById('shareErrorMsg').textContent = lastShareFailedInfo.title;
@@ -3128,48 +3456,224 @@
           errBox.classList.remove('show');
         }
 
-        document.getElementById('shareBatchReason').textContent = sharePlan.reason;
         const list = document.getElementById('shareBatchList');
+        const reasonEl = document.getElementById('shareBatchReason');
+        const cta = document.getElementById('shareNextBatchBtn');
         list.innerHTML = '';
 
+        if (!sharePlan) {
+          reasonEl.textContent = '공유 준비에 실패했습니다. 아래 버튼을 눌러 다시 준비해 주세요.';
+          cta.textContent = '공유 파일 다시 준비';
+          cta.onclick = () => {
+            closeModal('shareModal');
+            scheduleSharePreparation();
+          };
+          return;
+        }
+
+        reasonEl.textContent = sharePlan.reason;
         const nextIdx = sharePlan.batches.findIndex((b) => !b.done);
-        let runningOffset = 0;
 
         sharePlan.batches.forEach((b, idx) => {
-          const offsetForBatch = runningOffset;
-          runningOffset += b.items.length;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `batch-item${b.done ? ' done' : ''}${idx === nextIdx ? ' current' : ''}`;
           btn.innerHTML = `
             <div class="batch-item-left">
               <div class="batch-item-title">${idx + 1}차 · ${b.label}</div>
-              <div class="batch-item-detail">${b.detail} (총 ${b.items.length}장)</div>
+              <div class="batch-item-detail">${b.detail} (총 ${b.files.length}장)</div>
             </div>
-            <span class="batch-status-pill">${b.done ? '완료' : (idx === nextIdx ? '다음' : '대기')}</span>
+            <span class="batch-status-pill">${b.done ? '공유됨' : (idx === nextIdx ? '다음' : '대기')}</span>
           `;
           btn.addEventListener('click', async () => {
-            await executeShareBatch(b, offsetForBatch);
+            const res = await executeShareBatch(b, false);
             renderShareModal();
+            if (res && res.ok && sharePlan.batches.every((x) => x.done)) {
+              closeModal('shareModal');
+              openOrderConfirmModal(sharePlan.totalFiles, false);
+            }
           });
           list.appendChild(btn);
         });
 
-        const cta = document.getElementById('shareNextBatchBtn');
         if (nextIdx === -1) {
-          cta.textContent = '모든 묶음 전송 완료! 닫기';
-          cta.onclick = () => closeModal('shareModal');
+          cta.textContent = '전송 순서 확인하기';
+          cta.onclick = () => {
+            closeModal('shareModal');
+            openOrderConfirmModal(sharePlan.totalFiles, false);
+          };
         } else {
           const nb = sharePlan.batches[nextIdx];
-          let offset = 0;
-          for (let i = 0; i < nextIdx; i++) offset += sharePlan.batches[i].items.length;
           cta.textContent = lastShareFailedInfo
-            ? `다시 시도 · ${nextIdx + 1}차 (${nb.items.length}장)`
-            : `${nextIdx + 1}차 보내기 (${nb.items.length}장)`;
+            ? `다시 시도 · ${nextIdx + 1}차 (${nb.files.length}장)`
+            : `${nextIdx + 1}차 보내기 (${nb.files.length}장)`;
           cta.onclick = async () => {
-            await executeShareBatch(nb, offset);
+            const res = await executeShareBatch(nb, false);
             renderShareModal();
+            if (res && res.ok && sharePlan.batches.every((x) => x.done)) {
+              closeModal('shareModal');
+              openOrderConfirmModal(sharePlan.totalFiles, false);
+            }
           };
+        }
+      }
+
+      // 방별 재공유 화면 열기
+      function openReshareModal() {
+        const active = getActiveBundles();
+        if (!active.length) {
+          showToast('재공유할 방이 없습니다.');
+          return;
+        }
+        // 정상 확인된 방은 기본 제외, 미확인 방은 기본 선택
+        reshareSelectedIds = new Set(active.filter((b) => !reshareVerifiedIds.has(b.id)).map((b) => b.id));
+        if (reshareSelectedIds.size === 0) {
+          active.forEach((b) => reshareSelectedIds.add(b.id));
+        }
+        reshareErrorInfo = null;
+        resharePlan = null;
+        setShareStatus('reshare_ready');
+        renderReshareModal();
+        openModal('reshareModal');
+      }
+
+      function computeReshareCount() {
+        const active = getActiveBundles();
+        let total = 0;
+        active.forEach((b, origIdx) => {
+          if (!reshareSelectedIds.has(b.id)) return;
+          if (origIdx > 0) total += 1; // 2번 방부터 화살표 카드 포함
+          total += 1 + b.photoIds.length; // 방위치 카드 + 원본 사진
+        });
+        return total;
+      }
+
+      function renderReshareModal() {
+        const active = getActiveBundles();
+        const errBox = document.getElementById('reshareErrorBox');
+        if (reshareErrorInfo) {
+          document.getElementById('reshareErrorMsg').textContent = reshareErrorInfo.title;
+          document.getElementById('reshareErrorDetail').textContent = reshareErrorInfo.detail;
+          errBox.classList.add('show');
+        } else {
+          errBox.classList.remove('show');
+        }
+
+        const list = document.getElementById('reshareRoomList');
+        list.innerHTML = '';
+
+        active.forEach((b, origIdx) => {
+          const isSelected = reshareSelectedIds.has(b.id);
+          const isVerified = reshareVerifiedIds.has(b.id);
+          const cardCount = (origIdx > 0 ? 1 : 0) + 1;
+
+          const row = document.createElement('div');
+          row.className = `reshare-room-row${isSelected ? ' selected' : ''}${isVerified ? ' verified' : ''}`;
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('.reshare-ok-toggle')) return;
+            if (reshareSelectedIds.has(b.id)) reshareSelectedIds.delete(b.id);
+            else reshareSelectedIds.add(b.id);
+            resharePlan = null;
+            renderReshareModal();
+          });
+
+          const left = document.createElement('div');
+          left.className = 'reshare-room-left';
+          left.innerHTML = `
+            <span class="reshare-check">${isSelected ? '✓' : ''}</span>
+            <div class="reshare-room-info">
+              <div class="reshare-room-title">${origIdx + 1}번 · ${b.roomLabel || `방 ${origIdx + 1}`}</div>
+              <div class="reshare-room-sub">사진 ${b.photoIds.length}장 + 카드 ${cardCount}장${origIdx > 0 ? ' (↔ 포함)' : ' (화살표 없음)'}</div>
+            </div>
+          `;
+
+          const okBtn = document.createElement('button');
+          okBtn.type = 'button';
+          okBtn.className = `reshare-ok-toggle${isVerified ? ' is-ok' : ''}`;
+          okBtn.textContent = isVerified ? '정상됨' : '정상 제외';
+          okBtn.addEventListener('click', () => {
+            if (reshareVerifiedIds.has(b.id)) {
+              reshareVerifiedIds.delete(b.id);
+              reshareSelectedIds.add(b.id);
+            } else {
+              reshareVerifiedIds.add(b.id);
+              reshareSelectedIds.delete(b.id);
+            }
+            resharePlan = null;
+            renderReshareModal();
+          });
+
+          row.appendChild(left);
+          row.appendChild(okBtn);
+          list.appendChild(row);
+        });
+
+        const selectedCount = reshareSelectedIds.size;
+        const totalFiles = computeReshareCount();
+        const summaryEl = document.getElementById('reshareSummary');
+        const btn = document.getElementById('reshareStartBtn');
+
+        if (selectedCount === 0) {
+          summaryEl.textContent = '재공유할 방을 선택해 주세요.';
+          btn.disabled = true;
+          btn.textContent = '선택한 방 재공유';
+        } else {
+          btn.disabled = false;
+          const modeLabel = totalFiles <= MAX_BUBBLE ? '한 번에 공유' : '30장 기준 분할 공유';
+          summaryEl.textContent = `선택한 방 ${selectedCount}개 · 총 ${totalFiles}장 (${modeLabel})`;
+          if (resharePlan && resharePlan.batches.length > 1) {
+            const nextIdx = resharePlan.batches.findIndex((x) => !x.done);
+            btn.textContent = nextIdx === -1
+              ? '재공유 순서 확인하기'
+              : `재공유 ${nextIdx + 1}/${resharePlan.batches.length}차 (${resharePlan.batches[nextIdx].files.length}장)`;
+          } else {
+            btn.textContent = reshareErrorInfo ? `다시 시도 · 재공유 (${totalFiles}장)` : `선택한 방 재공유 (${totalFiles}장)`;
+          }
+        }
+      }
+
+      async function handleReshareStartClick() {
+        if (isShareInFlight || reshareSelectedIds.size === 0) return;
+
+        // 이미 분할 진행 중인 재공유가 있으면 다음 배치 실행
+        if (!resharePlan) {
+          try {
+            resharePlan = await buildUnifiedPreparedBundle(reshareSelectedIds, false);
+          } catch (err) {
+            reshareErrorInfo = {
+              title: '재공유 파일 준비 실패',
+              detail: err && err.message ? err.message : String(err)
+            };
+            setShareStatus('error', reshareErrorInfo);
+            renderReshareModal();
+            return;
+          }
+        }
+
+        if (!resharePlan || !resharePlan.batches.length) return;
+        const nextIdx = resharePlan.batches.findIndex((b) => !b.done);
+        if (nextIdx === -1) {
+          closeModal('reshareModal');
+          openOrderConfirmModal(resharePlan.totalFiles, true);
+          return;
+        }
+
+        const batch = resharePlan.batches[nextIdx];
+        const res = await executeShareBatch(batch, true);
+        if (res.ok) {
+          reshareErrorInfo = null;
+          if (resharePlan.batches.every((x) => x.done)) {
+            closeModal('reshareModal');
+            openOrderConfirmModal(resharePlan.totalFiles, true);
+          } else {
+            renderReshareModal();
+          }
+        } else if (res.reason === 'abort') {
+          reshareErrorInfo = null;
+          renderReshareModal();
+        } else {
+          reshareErrorInfo = describeShareFailure(res);
+          renderReshareModal();
         }
       }
 
@@ -3320,12 +3824,7 @@
             countWrap.appendChild(u);
           }
 
-          if (bundle.photoIds.some((pid) => (photoMetaMap.get(pid) || {}).restoredFromIdb)) {
-            const r = document.createElement('span');
-            r.className = 'photo-sub-badge restored';
-            r.textContent = '복원됨';
-            countWrap.appendChild(r);
-          }
+          // 복원 여부는 표시나 공유 분할에 영향을 주지 않음
 
           metaRow.appendChild(countWrap);
 
@@ -3535,26 +4034,73 @@
         return sec;
       }
 
+      function updateShareUIState() {
+        const totalShareItems = countPlannedShareItems();
+        const shareBtn = document.getElementById('shareKakaoBtn');
+        const countEl = document.getElementById('shareBtnCount');
+        const chip = document.getElementById('shareStatusChip');
+        const actionBtn = document.getElementById('shareStateActionBtn');
+
+        if (chip) {
+          chip.textContent = SHARE_STATUS_LABELS[shareStatus] || SHARE_STATUS_LABELS.idle;
+          chip.className = 'share-status-chip ' + (
+            shareStatus === 'preparing' || shareStatus === 'sharing' || shareStatus === 'reshare_ready' ? 'preparing' :
+            shareStatus === 'ready' ? 'ready' :
+            shareStatus === 'order_ok' || shareStatus === 'reshare_done' ? 'ok' :
+            shareStatus === 'awaiting_confirm' || shareStatus === 'order_mixed' ? 'warn' :
+            shareStatus === 'error' ? 'error' : 'neutral'
+          );
+        }
+
+        if (actionBtn) {
+          if (shareStatus === 'awaiting_confirm') {
+            actionBtn.style.display = 'inline-block';
+            actionBtn.textContent = '순서 확인하기';
+            actionBtn.onclick = () => openModal('orderConfirmModal');
+          } else if (shareStatus === 'order_mixed' || shareStatus === 'reshare_ready') {
+            actionBtn.style.display = 'inline-block';
+            actionBtn.textContent = '방별 재공유 열기';
+            actionBtn.onclick = () => openReshareModal();
+          } else if (shareStatus === 'error') {
+            actionBtn.style.display = 'inline-block';
+            actionBtn.textContent = '오류 보기 / 재시도';
+            actionBtn.onclick = () => { renderShareModal(); openModal('shareModal'); };
+          } else {
+            actionBtn.style.display = 'none';
+          }
+        }
+
+        if (shareBtn && countEl) {
+          if (totalShareItems === 0) {
+            shareBtn.disabled = false;
+            countEl.textContent = '0장';
+          } else if (isRestoring || shareStatus === 'preparing' || shareStatus === 'sharing') {
+            shareBtn.disabled = true;
+            countEl.textContent = shareStatus === 'sharing' ? '실행 중' : '준비 중';
+          } else {
+            shareBtn.disabled = false;
+            countEl.textContent = `${totalShareItems}장`;
+          }
+        }
+      }
+
       function updateSummaryAndBottomBar() {
-        const active = getActiveBundles();
         const totalPhotos = state.bundles.reduce((s, b) => s + b.photoIds.length, 0);
         const totalShareItems = countPlannedShareItems();
         const unsavedCount = countUnsavedCameraPhotos();
-        const restoredExists = hasAnyRestoredPhoto(active);
 
         document.getElementById('summaryText').textContent = `방 ${state.bundles.length}개 · 사진 ${totalPhotos}장`;
         const pills = document.getElementById('summaryPills');
         pills.innerHTML = '';
-        if (restoredExists) {
-          const p = document.createElement('span');
-          p.className = 'mini-pill warn';
-          p.textContent = '복원 순서 보호';
-          pills.appendChild(p);
-        }
-        if (totalShareItems > MAX_BUBBLE && !restoredExists) {
+        if (totalShareItems > MAX_BUBBLE) {
           const p = document.createElement('span');
           p.className = 'mini-pill warn';
           p.textContent = '30장 초과 분할';
+          pills.appendChild(p);
+        } else if (totalShareItems > 0) {
+          const p = document.createElement('span');
+          p.className = 'mini-pill ok';
+          p.textContent = '한 번에 공유';
           pills.appendChild(p);
         }
         if (totalPhotos > 0 && unsavedCount === 0) {
@@ -3569,7 +4115,7 @@
         badge.textContent = String(unsavedCount);
         badge.classList.toggle('zero', unsavedCount === 0);
         saveBtn.classList.toggle('empty', unsavedCount === 0);
-        document.getElementById('shareBtnCount').textContent = `${totalShareItems}장`;
+        updateShareUIState();
       }
 
       // 앱 내 확대·축소 차단 (핀치 줌 + iOS gesture + 더블탭 줌 방지)
@@ -3701,7 +4247,32 @@
           });
         });
 
-        ['shareModal', 'saveModal', 'previewModal', 'lightboxModal'].forEach(bindBackdropClose);
+        document.getElementById('orderOkBtn').addEventListener('click', () => {
+          lastOrderConfirmAt = Date.now();
+          closeModal('orderConfirmModal');
+          if (lastShareWasReshare) {
+            setShareStatus('reshare_done');
+            showToast('재공유 순서 정상 확인 완료');
+          } else {
+            setShareStatus('order_ok');
+            showToast('순서 정상 확인 완료');
+          }
+        });
+        document.getElementById('orderMixedBtn').addEventListener('click', () => {
+          closeModal('orderConfirmModal');
+          setShareStatus('order_mixed');
+          openReshareModal();
+        });
+        document.getElementById('orderLaterBtn').addEventListener('click', () => {
+          // 사용자가 직접 확인하기 전까지 awaiting_confirm 유지
+          closeModal('orderConfirmModal');
+          setShareStatus('awaiting_confirm');
+        });
+
+        document.getElementById('reshareStartBtn').addEventListener('click', handleReshareStartClick);
+        document.getElementById('reshareCloseBtn').addEventListener('click', () => closeModal('reshareModal'));
+
+        ['shareModal', 'saveModal', 'previewModal', 'lightboxModal', 'reshareModal'].forEach(bindBackdropClose);
       }
 
       function registerSW() {
