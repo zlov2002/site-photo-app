@@ -1,6 +1,6 @@
 {
-  "name": "현장 사진 묶음",
-  "short_name": "현장사진묶음",
+  "name": "완료(사진) 보고",
+  "short_name": "완료(사진) 보고",
   "description": "건설 현장 시공 사진을 제목 카드와 함께 카카오톡으로 순서대로 보내는 웹앱",
   "start_url": "./index.html",
   "display": "standalone",
